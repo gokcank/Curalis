@@ -62,9 +62,10 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
 - Release notes and store-facing text: **Turkish only** by default.
 - Each release: bump the static version badge in `README.md` and `README.tr.md` (a live GitHub badge does not load).
 
-## Status (as of 2026-11-28)
+## Status (as of 2026-11-29)
 - Project status: **active** (set 2026-11-18; source of truth: the brain page).
-- Latest release **1.9.1 (versionCode 18)**, 2026-11-29 (pause/archive periods, ADR-014); Room DB version 25; drug dictionary version 3.
+- Latest release **1.10.0 (versionCode 19)**, 2026-11-29 (treatment groups, ADR-015; pause periods ADR-014); Room DB
+  version 26, backup format 4; drug dictionary version 3.
 - Revision plan (22 steps) and data-safety plan (ADR-011: automatic folder/Drive backup, DB rescue copy, PIN
   recovery, startup alarm repair) are done.
 - License: **all rights reserved** (ADR-012); README in English and Turkish, screenshots in `docs/screenshots/`.
@@ -80,9 +81,6 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
   emulator (old → new install keeps user data and gets the new list), then a patch release.
 - The calendar's "Doz Kayıtları" list says "no dose records" for today while the timeline shows today's pending doses
   (cause not checked; also before the pause fix).
-- Planned "Tedavi grubu" (treatment groups, not multiple persons): multi-select pause/resume, pause history, named
-  groups paused with one tap; needs an ADR. Pausing does not shift interval/cyclic counting or extend the treatment
-  duration (decide in that design).
 - Privacy policy (`PRIVACY_POLICY.md` and the in-app text) is outdated (no automatic backups); on hold by the user.
 - Remove the unused `WEB_CLIENT_ID` BuildConfig field from `app/build.gradle.kts`.
 - PDF: preview card lacks the late-dose count; archived medications still appear in the medicine-cabinet list.
