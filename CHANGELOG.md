@@ -2,6 +2,17 @@
 
 All notable changes to Curalis are documented in this file.
 
+## [1.9.1] — versionCode 18
+
+- **Paused and archived days stay empty.** After resuming a paused medication ("Askıya Al" → "Devam Et") or
+  bringing one back from the archive, the days in between showed pending doses with "Aldım / Atla" in the daily
+  timeline, and the calendar marked them as days with missed doses. Pause and archive periods are now stored
+  (ADR-014, database version 25), and no dose inside them is shown anywhere: timeline, calendar, home screen, widget,
+  PDF report, analytics and evening summary.
+- Medications that are already paused or archived when updating get a period starting at the update; the days
+  before it may still show doses.
+- Backups include these periods; older backups still restore.
+
 ## [1.9.0] — versionCode 17
 
 Simpler backups (ADR-013).
