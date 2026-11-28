@@ -74,6 +74,10 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
   break on a font-copy error. Verify with `./gradlew test` (debug + release), not only `testDebugUnitTest`.
 
 ## Open items
+- Drug dictionary is behind: app has the TİTCK list of 09.10.2026 (dictionary version 3); newest list 27.11.2026
+  (checked 2026-11-29, weekly at https://www.titck.gov.tr/dinamikmodul/85). Next time, as a careful update: rebuild
+  with `tools/build_titck_dictionary.py`, dictionary version 4 + `DATABASE_DATE`, full tests, upgrade check on the
+  emulator (old → new install keeps user data and gets the new list), then a patch release.
 - The calendar's "Doz Kayıtları" list says "no dose records" for today while the timeline shows today's pending doses
   (cause not checked; also before the pause fix).
 - Planned "Tedavi grubu" (treatment groups, not multiple persons): multi-select pause/resume, pause history, named
