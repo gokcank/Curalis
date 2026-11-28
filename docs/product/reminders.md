@@ -78,6 +78,19 @@ Acknowledged
 
 ---
 
+## Paused and Archived Medications
+
+Pausing a medication ("Askıya Al") or archiving it ("Sadece İlacı Sil", "Tedaviyi Bitir") removes its upcoming
+reminders and alarms; resuming or unarchiving sets them again from that moment. The time span in between is stored
+(ADR-014), and no dose inside it is shown anywhere (timeline, calendar, home screen, widget, PDF report, analytics,
+evening summary), also after the medication is active again. On the day it becomes active again, doses after that
+moment are shown. Doses taken or skipped before the pause keep their record.
+
+A pause does not shift "every X days" or cyclic counting (counted from the first start date) and does not extend the
+treatment duration.
+
+---
+
 # Reminder Types
 
 The system may support:

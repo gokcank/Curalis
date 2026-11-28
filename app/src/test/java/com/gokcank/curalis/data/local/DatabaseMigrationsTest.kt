@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -27,7 +28,7 @@ import java.io.File
 class DatabaseMigrationsTest {
 
     private val oldestVersion = 7
-    private val latestVersion = 24
+    private val latestVersion = 25
     private val context = RuntimeEnvironment.getApplication()
 
     @Test
@@ -100,6 +101,46 @@ class DatabaseMigrationsTest {
             }
             assertEquals("Parol", runBlocking { room.medicationDao.getMedicationById("m1").first() }?.name)
         }
+    }
+
+    @Test
+    fun `paused and archived medications get an open period when moving to version 25`() {
+        val name = "migration-pauses"
+        createDatabaseAtVersion(name, 24).use { db ->
+            insertMedicationAtVersion24(db, "active", suspended = false, archived = false)
+            insertMedicationAtVersion24(db, "paused", suspended = true, archived = false)
+            insertMedicationAtVersion24(db, "archived", suspended = false, archived = true)
+        }
+        val before = System.currentTimeMillis() - 1_000
+
+        withRoom(name) { room ->
+            val pauses = runBlocking { room.backupDao.getAllMedicationPauses() }
+            assertEquals(setOf("paused" to "SUSPENDED", "archived" to "ARCHIVED"), pauses.map { it.medicationId to it.reason }.toSet())
+            pauses.forEach { pause ->
+                assertNull(pause.endMillis)
+                assertTrue("period starts at upgrade time", pause.startMillis >= before)
+            }
+        }
+    }
+
+    /** Inserts a medication into a version-24 file, filling every NOT NULL column the schema has. */
+    private fun insertMedicationAtVersion24(db: SQLiteDatabase, id: String, suspended: Boolean, archived: Boolean) {
+        val table = JsonParser.parseString(schemaFile(24).readText()).asJsonObject["database"].asJsonObject["entities"]
+            .asJsonArray.map { it.asJsonObject }.first { it["tableName"].asString == "medications" }
+        val values = android.content.ContentValues()
+        table["fields"].asJsonArray.map { it.asJsonObject }.forEach { field ->
+            val column = field["columnName"].asString
+            when {
+                column == "id" -> values.put(column, id)
+                column == "name" -> values.put(column, id)
+                column == "isSuspended" -> values.put(column, if (suspended) 1 else 0)
+                column == "isArchived" -> values.put(column, if (archived) 1 else 0)
+                field["notNull"]?.asBoolean != true -> Unit
+                field["affinity"].asString == "TEXT" -> values.put(column, if (column == "formType") "PILL" else "x")
+                else -> values.put(column, 0)
+            }
+        }
+        db.insertOrThrow("medications", null, values)
     }
 
     private fun schemaFile(version: Int) =

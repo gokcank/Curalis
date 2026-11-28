@@ -2,9 +2,12 @@ package com.gokcank.curalis.domain.usecase
 
 import com.gokcank.curalis.domain.model.FrequencyType
 import com.gokcank.curalis.domain.model.Medication
+import com.gokcank.curalis.domain.model.MedicationPause
 import com.gokcank.curalis.domain.model.MedicationTime
+import com.gokcank.curalis.domain.model.PauseReason
 import com.gokcank.curalis.domain.model.Reminder
 import com.gokcank.curalis.domain.model.ReminderState
+import com.gokcank.curalis.domain.repository.MedicationPauseRepository
 import com.gokcank.curalis.domain.repository.MedicationRepository
 import com.gokcank.curalis.domain.repository.ReminderRepository
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +39,12 @@ private class FakeMedicationRepository(private val medications: List<Medication>
     override suspend fun insertMedication(medication: Medication) {}
     override suspend fun updateMedication(medication: Medication) {}
     override suspend fun deleteMedication(medication: Medication) {}
+}
+
+private class FakeMedicationPauseRepository(private val pauses: List<MedicationPause> = emptyList()) : MedicationPauseRepository {
+    override fun getAllPauses(): Flow<List<MedicationPause>> = flowOf(pauses)
+    override suspend fun openPause(medicationId: String, reason: PauseReason, atMillis: Long) {}
+    override suspend fun closePause(medicationId: String, reason: PauseReason, atMillis: Long) {}
 }
 
 /**
@@ -71,7 +80,8 @@ class GetRemindersBetweenDatesUseCaseTest {
         )
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(emptyList()),
-            FakeMedicationRepository(listOf(medication))
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
         )
 
         val result = useCase(dayStart(0), dayEnd(3)).first()
@@ -88,7 +98,8 @@ class GetRemindersBetweenDatesUseCaseTest {
         )
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(emptyList()),
-            FakeMedicationRepository(listOf(medication))
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
         )
 
         val result = useCase(dayStart(0), dayEnd(3)).first()
@@ -116,7 +127,8 @@ class GetRemindersBetweenDatesUseCaseTest {
         )
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(listOf(realReminder)),
-            FakeMedicationRepository(listOf(medication))
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
         )
 
         val result = useCase(dayStart(0), dayEnd(0)).first()
@@ -148,7 +160,8 @@ class GetRemindersBetweenDatesUseCaseTest {
         )
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(listOf(realReminderAtOldTime)),
-            FakeMedicationRepository(listOf(medication))
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
         )
 
         val result = useCase(dayStart(0), dayEnd(0)).first()
@@ -166,7 +179,8 @@ class GetRemindersBetweenDatesUseCaseTest {
         )
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(emptyList()),
-            FakeMedicationRepository(listOf(medication))
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
         )
 
         val result = useCase(dayStart(0), dayEnd(3)).first()
@@ -184,7 +198,8 @@ class GetRemindersBetweenDatesUseCaseTest {
         )
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(emptyList()),
-            FakeMedicationRepository(listOf(medication))
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
         )
 
         val today = useCase(dayStart(0), dayEnd(0)).first()
@@ -211,7 +226,8 @@ class GetRemindersBetweenDatesUseCaseTest {
         }
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(stored),
-            FakeMedicationRepository(listOf(medication))
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
         )
 
         val result = useCase(dayStart(27), dayEnd(40)).first()
@@ -231,7 +247,8 @@ class GetRemindersBetweenDatesUseCaseTest {
         )
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(stored),
-            FakeMedicationRepository(listOf(suspended, archived))
+            FakeMedicationRepository(listOf(suspended, archived)),
+            FakeMedicationPauseRepository()
         )
 
         val result = useCase(dayStart(-1), dayEnd(5)).first()
@@ -251,7 +268,8 @@ class GetRemindersBetweenDatesUseCaseTest {
         )
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(emptyList()),
-            FakeMedicationRepository(listOf(medication))
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
         )
 
         val result = useCase(dayStart(40), dayEnd(45)).first()
@@ -264,7 +282,8 @@ class GetRemindersBetweenDatesUseCaseTest {
         val moved = Reminder(id = "m1_${at(2, 21)}", medicationId = "m1", timeInMillis = at(2, 21), rescheduledToMillis = at(3, 8))
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(listOf(moved)),
-            FakeMedicationRepository(listOf(medication))
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
         )
 
         val day2 = useCase(dayStart(2), dayEnd(2)).first()
@@ -284,10 +303,99 @@ class GetRemindersBetweenDatesUseCaseTest {
         val takenOnLastDay = Reminder(id = "m1_${at(2, 9)}", medicationId = "m1", timeInMillis = at(2, 9), state = ReminderState.TAKEN)
         val useCase = GetRemindersBetweenDatesUseCase(
             FakeReminderRepository(listOf(takenOnLastDay, storedAfterEnd)),
-            FakeMedicationRepository(listOf(medication))
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
         )
 
         val result = useCase(dayStart(0), dayEnd(6)).first()
         assertEquals(listOf(at(0, 9), at(1, 9), at(2, 9)), result.map { it.timeInMillis })
+    }
+
+    // --- Askı ve arşiv dönemleri (ADR-014) ---
+
+    private val hour = 3_600_000L
+
+    private fun dailyAtNine() = Medication(
+        id = "m-pause",
+        name = "Ara verilen ilaç",
+        frequencyType = FrequencyType.DAILY,
+        times = listOf(MedicationTime(hour = 9, minute = 0)),
+        startDate = dayStart(-10)
+    )
+
+    @Test
+    fun `no virtual dose inside a closed pause, doses before and after it stay`() = runBlocking {
+        val medication = dailyAtNine()
+        // Ara: 1. gün 12:00 → 3. gün 12:00. 1. günün 09:00'u aradan önce, 3. günün 09:00'u arada.
+        val pause = MedicationPause(medicationId = medication.id, reason = PauseReason.SUSPENDED,
+            startMillis = dayStart(1) + 12 * hour, endMillis = dayStart(3) + 12 * hour)
+        val useCase = GetRemindersBetweenDatesUseCase(
+            FakeReminderRepository(emptyList()),
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository(listOf(pause))
+        )
+
+        val days = useCase(dayStart(0), dayEnd(4)).first().map { it.timeInMillis }
+        assertEquals(listOf(dayStart(0), dayStart(1), dayStart(4)).map { it + 9 * hour }, days)
+    }
+
+    @Test
+    fun `an archive period hides doses the same way and several periods add up`() = runBlocking {
+        val medication = dailyAtNine()
+        val pauses = listOf(
+            MedicationPause(medicationId = medication.id, reason = PauseReason.ARCHIVED,
+                startMillis = dayStart(0), endMillis = dayStart(1)),
+            MedicationPause(medicationId = medication.id, reason = PauseReason.SUSPENDED,
+                startMillis = dayStart(2), endMillis = dayStart(3) + 10 * hour)
+        )
+        val useCase = GetRemindersBetweenDatesUseCase(
+            FakeReminderRepository(emptyList()),
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository(pauses)
+        )
+
+        val days = useCase(dayStart(0), dayEnd(3)).first().map { it.timeInMillis }
+        assertEquals(listOf(dayStart(1) + 9 * hour), days)
+    }
+
+    @Test
+    fun `a pause of another medication changes nothing`() = runBlocking {
+        val medication = dailyAtNine()
+        val other = MedicationPause(medicationId = "baska", reason = PauseReason.SUSPENDED, startMillis = dayStart(-1))
+        val useCase = GetRemindersBetweenDatesUseCase(
+            FakeReminderRepository(emptyList()),
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository(listOf(other))
+        )
+        assertEquals(4, useCase(dayStart(0), dayEnd(3)).first().size)
+    }
+
+    @Test
+    fun `a stored pending dose inside a pause is hidden, a taken one stays`() = runBlocking {
+        val medication = dailyAtNine()
+        val pause = MedicationPause(medicationId = medication.id, reason = PauseReason.SUSPENDED,
+            startMillis = dayStart(0), endMillis = dayStart(2))
+        val pending = Reminder(id = "r1", medicationId = medication.id, timeInMillis = dayStart(0) + 9 * hour,
+            state = ReminderState.SCHEDULED)
+        val taken = Reminder(id = "r2", medicationId = medication.id, timeInMillis = dayStart(1) + 9 * hour,
+            state = ReminderState.TAKEN)
+        val useCase = GetRemindersBetweenDatesUseCase(
+            FakeReminderRepository(listOf(pending, taken)),
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository(listOf(pause))
+        )
+
+        val result = useCase(dayStart(0), dayEnd(1)).first()
+        assertEquals(listOf("r2"), result.map { it.id })
+    }
+
+    @Test
+    fun `a period includes its start and excludes its end`() {
+        val pause = MedicationPause(medicationId = "m", reason = PauseReason.SUSPENDED, startMillis = 100, endMillis = 200)
+        assertTrue(pause.covers(100))
+        assertTrue(pause.covers(199))
+        assertEquals(false, pause.covers(200))
+        assertEquals(false, pause.covers(99))
+        assertTrue(pause.copy(endMillis = null).covers(Long.MAX_VALUE))
     }
 }

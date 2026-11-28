@@ -10,6 +10,7 @@ import com.gokcank.curalis.data.local.entity.DoctorEntity
 import com.gokcank.curalis.data.local.entity.EmergencyContactEntity
 import com.gokcank.curalis.data.local.entity.MedicationDaysEntity
 import com.gokcank.curalis.data.local.entity.MedicationEntity
+import com.gokcank.curalis.data.local.entity.MedicationPauseEntity
 import com.gokcank.curalis.data.local.entity.MedicationTimeEntity
 import com.gokcank.curalis.data.local.entity.ReminderEntity
 import com.gokcank.curalis.data.local.entity.StockHistoryEntity
@@ -115,6 +116,15 @@ interface BackupDao {
 
     @Query("DELETE FROM stock_history")
     suspend fun deleteAllStockHistory()
+
+    @Query("SELECT * FROM medication_pauses")
+    suspend fun getAllMedicationPauses(): List<MedicationPauseEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMedicationPauses(pauses: List<MedicationPauseEntity>)
+
+    @Query("DELETE FROM medication_pauses")
+    suspend fun deleteAllMedicationPauses()
 
     @Query("DELETE FROM emergency_contacts")
     suspend fun deleteAllEmergencyContacts()

@@ -7,10 +7,28 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.gokcank.curalis.data.local.entity.MedicationEntity
+import com.gokcank.curalis.data.local.entity.MedicationPauseEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MedicationDao {
+
+    // --- Askı ve arşiv dönemleri (ADR-014) ---
+
+    @Query("SELECT * FROM medication_pauses")
+    fun getAllPauses(): Flow<List<MedicationPauseEntity>>
+
+    @Query("SELECT * FROM medication_pauses WHERE medicationId = :medicationId AND reason = :reason AND endMillis IS NULL LIMIT 1")
+    suspend fun getOpenPause(medicationId: String, reason: String): MedicationPauseEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPause(pause: MedicationPauseEntity)
+
+    @Query("UPDATE medication_pauses SET endMillis = :endMillis WHERE medicationId = :medicationId AND reason = :reason AND endMillis IS NULL")
+    suspend fun closeOpenPauses(medicationId: String, reason: String, endMillis: Long)
+
+    @Query("DELETE FROM medication_pauses WHERE medicationId = :medicationId")
+    suspend fun deletePauses(medicationId: String)
 
     @Query("SELECT * FROM medications ORDER BY name ASC")
     fun getAllMedications(): Flow<List<MedicationEntity>>

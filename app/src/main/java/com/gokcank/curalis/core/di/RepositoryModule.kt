@@ -14,6 +14,12 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
+    abstract fun bindMedicationPauseRepository(
+        impl: com.gokcank.curalis.data.repository.MedicationPauseRepositoryImpl
+    ): com.gokcank.curalis.domain.repository.MedicationPauseRepository
+
+    @Binds
+    @Singleton
     abstract fun bindMedicationRepository(
         medicationRepositoryImpl: MedicationRepositoryImpl
     ): MedicationRepository

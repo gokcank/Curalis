@@ -2,6 +2,8 @@ package com.gokcank.curalis.domain.usecase
 
 import com.gokcank.curalis.core.utils.MedicationPhotoStorage
 import com.gokcank.curalis.domain.model.Medication
+import com.gokcank.curalis.domain.model.PauseReason
+import com.gokcank.curalis.domain.repository.MedicationPauseRepository
 import com.gokcank.curalis.domain.repository.MedicationRepository
 import com.gokcank.curalis.domain.repository.ReminderRepository
 import javax.inject.Inject
@@ -41,10 +43,13 @@ class DeleteMedicationUseCase @Inject constructor(
  */
 class ArchiveMedicationUseCase @Inject constructor(
     private val repository: MedicationRepository,
-    private val reminderRepository: ReminderRepository
+    private val reminderRepository: ReminderRepository,
+    private val pauseRepository: MedicationPauseRepository
 ) {
     suspend operator fun invoke(medication: Medication, now: Long = System.currentTimeMillis()) {
         repository.updateMedication(medication.copy(isArchived = true))
+        // Arşivde kalınan dönem saklanır; geri alınınca o günler doz göstermez (ADR-014).
+        pauseRepository.openPause(medication.id, PauseReason.ARCHIVED, now)
         // Önümüzdeki günler için önceden yazılmış dozlar silinir; yoksa zaman çizelgesinde
         // 30 gün boyunca görünmeye devam eder, ilaç yeniden başlatılınca da aradaki günler
         // "kaçırıldı" sayılabilirdi. Devam ettirilince dozlar yeniden üretilir.
@@ -55,10 +60,12 @@ class ArchiveMedicationUseCase @Inject constructor(
 /** Arşivlenmiş bir ilacı Aktif sekmesine geri döndürür. Hatırlatıcı üretimi ve alarm
  *  kurulumu bunu çağıran tarafın sorumluluğundadır (bkz. MedicationListViewModel). */
 class UnarchiveMedicationUseCase @Inject constructor(
-    private val repository: MedicationRepository
+    private val repository: MedicationRepository,
+    private val pauseRepository: MedicationPauseRepository
 ) {
-    suspend operator fun invoke(medication: Medication) {
+    suspend operator fun invoke(medication: Medication, now: Long = System.currentTimeMillis()) {
         repository.updateMedication(medication.copy(isArchived = false))
+        pauseRepository.closePause(medication.id, PauseReason.ARCHIVED, now)
     }
 }
 
@@ -66,10 +73,13 @@ class UnarchiveMedicationUseCase @Inject constructor(
  *  hatırlatıcı üretilmez/alarm kurulmaz. */
 class SuspendMedicationUseCase @Inject constructor(
     private val repository: MedicationRepository,
-    private val reminderRepository: ReminderRepository
+    private val reminderRepository: ReminderRepository,
+    private val pauseRepository: MedicationPauseRepository
 ) {
     suspend operator fun invoke(medication: Medication, now: Long = System.currentTimeMillis()) {
         repository.updateMedication(medication.copy(isSuspended = true))
+        // Ara dönemi saklanır; devam edilince bu günler doz göstermez (ADR-014).
+        pauseRepository.openPause(medication.id, PauseReason.SUSPENDED, now)
         // Önümüzdeki günler için önceden yazılmış dozlar silinir; yoksa zaman çizelgesinde
         // 30 gün boyunca görünmeye devam eder, ilaç yeniden başlatılınca da aradaki günler
         // "kaçırıldı" sayılabilirdi. Devam ettirilince dozlar yeniden üretilir.
@@ -80,10 +90,12 @@ class SuspendMedicationUseCase @Inject constructor(
 /** Askıya alınmış bir ilacı devam ettirir. Hatırlatıcı üretimi ve alarm kurulumu
  *  bunu çağıran tarafın sorumluluğundadır (bkz. MedicationListViewModel). */
 class ResumeMedicationUseCase @Inject constructor(
-    private val repository: MedicationRepository
+    private val repository: MedicationRepository,
+    private val pauseRepository: MedicationPauseRepository
 ) {
-    suspend operator fun invoke(medication: Medication) {
+    suspend operator fun invoke(medication: Medication, now: Long = System.currentTimeMillis()) {
         repository.updateMedication(medication.copy(isSuspended = false))
+        pauseRepository.closePause(medication.id, PauseReason.SUSPENDED, now)
     }
 }
 

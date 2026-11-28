@@ -8,6 +8,7 @@ import com.gokcank.curalis.data.local.entity.DoctorEntity
 import com.gokcank.curalis.data.local.entity.EmergencyContactEntity
 import com.gokcank.curalis.data.local.entity.MedicationDaysEntity
 import com.gokcank.curalis.data.local.entity.MedicationEntity
+import com.gokcank.curalis.data.local.entity.MedicationPauseEntity
 import com.gokcank.curalis.data.local.entity.MedicationTimeEntity
 import com.gokcank.curalis.data.local.entity.ReminderEntity
 import com.gokcank.curalis.data.local.entity.StockHistoryEntity
@@ -138,5 +139,44 @@ class LocalBackupManagerTest {
         assertNull(restored)
         assertEquals(1, target.backupDao.getAllMedications().size)
         assertEquals(1, target.backupDao.getAllDailyNotes().size)
+    }
+
+    // --- Askı ve arşiv dönemleri (ADR-014) ---
+
+    @Test
+    fun `pause periods survive a round trip and replace the old ones`() = runBlocking {
+        seedOneOfEverything(source)
+        source.backupDao.insertMedicationPauses(listOf(
+            MedicationPauseEntity(id = "p1", medicationId = "m1", reason = "SUSPENDED", startMillis = 10L, endMillis = 20L)
+        ))
+        target.backupDao.insertMedicationPauses(listOf(
+            MedicationPauseEntity(id = "old", medicationId = "x", reason = "ARCHIVED", startMillis = 1L, endMillis = null)
+        ))
+
+        LocalBackupManager(target, gson).importData(LocalBackupManager(source, gson).exportData())
+
+        val pause = target.backupDao.getAllMedicationPauses().single()
+        assertEquals(listOf("p1", "m1", "SUSPENDED"), listOf(pause.id, pause.medicationId, pause.reason))
+        assertEquals(10L to 20L, pause.startMillis to pause.endMillis)
+    }
+
+    @Test
+    fun `an older backup opens a period at restore time for paused and archived medications`() = runBlocking {
+        source.backupDao.insertMedications(listOf(
+            MedicationEntity(id = "paused", name = "A", barcode = null, activeIngredient = null, form = null, dosage = null, unit = null, notes = null, isSuspended = true),
+            MedicationEntity(id = "archived", name = "B", barcode = null, activeIngredient = null, form = null, dosage = null, unit = null, notes = null, isArchived = true),
+            MedicationEntity(id = "active", name = "C", barcode = null, activeIngredient = null, form = null, dosage = null, unit = null, notes = null)
+        ))
+        val v2 = JsonParser.parseString(LocalBackupManager(source, gson).exportData()).asJsonObject.apply {
+            remove("medicationPauses")
+            addProperty("version", 2)
+        }.toString()
+        val before = System.currentTimeMillis()
+
+        LocalBackupManager(target, gson).importData(v2)
+
+        val pauses = target.backupDao.getAllMedicationPauses()
+        assertEquals(setOf("paused" to "SUSPENDED", "archived" to "ARCHIVED"), pauses.map { it.medicationId to it.reason }.toSet())
+        pauses.forEach { assertNull(it.endMillis); assertEquals(true, it.startMillis >= before) }
     }
 }

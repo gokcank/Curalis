@@ -6,6 +6,7 @@ import com.gokcank.curalis.data.local.entity.DoctorEntity
 import com.gokcank.curalis.data.local.entity.EmergencyContactEntity
 import com.gokcank.curalis.data.local.entity.MedicationDaysEntity
 import com.gokcank.curalis.data.local.entity.MedicationEntity
+import com.gokcank.curalis.data.local.entity.MedicationPauseEntity
 import com.gokcank.curalis.data.local.entity.MedicationTimeEntity
 import com.gokcank.curalis.data.local.entity.ReminderEntity
 import com.gokcank.curalis.data.local.entity.StockHistoryEntity
@@ -36,9 +37,11 @@ data class BackupData(
     val emergencyContacts: List<EmergencyContactEntity>? = null,
     val symptoms: List<SymptomEntity>? = null,
     val vitalReminders: List<VitalReminderEntity>? = null,
-    val dailyNotes: List<DailyNoteEntity>? = null
+    val dailyNotes: List<DailyNoteEntity>? = null,
+    /** Version 3: pause and archive periods (ADR-014); null in older backups. */
+    val medicationPauses: List<MedicationPauseEntity>? = null
 ) {
     companion object {
-        const val CURRENT_VERSION = 2
+        const val CURRENT_VERSION = 3
     }
 }

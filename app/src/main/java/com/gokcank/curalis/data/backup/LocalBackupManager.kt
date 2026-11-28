@@ -29,7 +29,8 @@ class LocalBackupManager @Inject constructor(
             emergencyContacts = backupDao.getAllEmergencyContacts(),
             symptoms = backupDao.getAllSymptoms(),
             vitalReminders = backupDao.getAllVitalReminders(),
-            dailyNotes = backupDao.getAllDailyNotes()
+            dailyNotes = backupDao.getAllDailyNotes(),
+            medicationPauses = backupDao.getAllMedicationPauses()
         )
 
         return@withContext gson.toJson(backupData)
@@ -96,6 +97,16 @@ class LocalBackupManager @Inject constructor(
                     backupDao.deleteAllDailyNotes()
                     backupDao.insertDailyNotes(it)
                 }
+
+                // Pause and archive periods belong to the medications just replaced, so the old
+                // ones always go. A backup older than version 3 has none: a paused or archived
+                // medication then gets a period starting now (ADR-014), as the update does.
+                backupDao.deleteAllMedicationPauses()
+                backupDao.insertMedicationPauses(
+                    backupData.medicationPauses ?: MedicationPauseBackfill.openPeriodsFor(
+                        backupData.medications, System.currentTimeMillis()
+                    )
+                )
             }
             // Shown to the user so a restore of an empty or stale backup can be told apart
             // from a real one; settings-like and log-like rows are not counted.

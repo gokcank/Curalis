@@ -196,7 +196,36 @@ val MIGRATION_23_24 = object : Migration(23, 24) {
     }
 }
 
+val MIGRATION_24_25 = object : Migration(24, 25) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Askı ve arşiv dönemleri (ADR-014).
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS medication_pauses (
+                id TEXT NOT NULL,
+                medicationId TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                startMillis INTEGER NOT NULL,
+                endMillis INTEGER,
+                PRIMARY KEY(id)
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_medication_pauses_medicationId ON medication_pauses (medicationId)")
+        // Zaten askıda ya da arşivde olan ilaçların gerçek başlangıcı bilinmez; dönem güncelleme anında açılır.
+        for ((column, reason) in listOf("isSuspended" to "SUSPENDED", "isArchived" to "ARCHIVED")) {
+            db.execSQL(
+                """
+                INSERT INTO medication_pauses (id, medicationId, reason, startMillis, endMillis)
+                SELECT lower(hex(randomblob(16))), id, '$reason', CAST(strftime('%s','now') AS INTEGER) * 1000, NULL
+                FROM medications WHERE $column = 1
+                """.trimIndent()
+            )
+        }
+    }
+}
+
 val CURALIS_MIGRATIONS = arrayOf(
     MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22,
-    MIGRATION_22_23, MIGRATION_23_24
+    MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25
 )

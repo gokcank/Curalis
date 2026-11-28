@@ -1,8 +1,10 @@
 package com.gokcank.curalis.domain.usecase
 
 import com.gokcank.curalis.domain.model.FrequencyType
+import com.gokcank.curalis.domain.model.MedicationPause
 import com.gokcank.curalis.domain.model.Reminder
 import com.gokcank.curalis.domain.model.ReminderState
+import com.gokcank.curalis.domain.repository.MedicationPauseRepository
 import com.gokcank.curalis.domain.repository.MedicationRepository
 import com.gokcank.curalis.domain.repository.ReminderRepository
 import kotlinx.coroutines.flow.Flow
@@ -12,14 +14,20 @@ import javax.inject.Inject
 
 class GetRemindersBetweenDatesUseCase @Inject constructor(
     private val reminderRepository: ReminderRepository,
-    private val medicationRepository: MedicationRepository
+    private val medicationRepository: MedicationRepository,
+    private val pauseRepository: MedicationPauseRepository
 ) {
 
     operator fun invoke(start: Long, end: Long): Flow<List<Reminder>> {
         return combine(
             reminderRepository.getRemindersBetweenDates(start, end),
-            medicationRepository.getAllMedications()
-        ) { dbReminders, medications ->
+            medicationRepository.getAllMedications(),
+            pauseRepository.getAllPauses()
+        ) { dbReminders, medications, pauses ->
+            // Askı ve arşiv dönemlerine düşen dozlar hiç gösterilmez (ADR-014).
+            val pausesByMedication = pauses.groupBy(MedicationPause::medicationId)
+            fun isPaused(medicationId: String, timeMillis: Long) =
+                pausesByMedication[medicationId]?.any { it.covers(timeMillis) } == true
             
             val virtualReminders = mutableListOf<Reminder>()
             val dbReminderMap = dbReminders.associateBy { "${it.medicationId}_${it.timeInMillis}" }
@@ -94,7 +102,7 @@ class GetRemindersBetweenDatesUseCase @Inject constructor(
                             val timeInMillis = triggerCal.timeInMillis
                             val isBeforeTimesTakeEffect = medication.timesEffectiveFrom
                                 ?.let { timeInMillis < it } ?: false
-                            if (timeInMillis in start..end && !isBeforeTimesTakeEffect) {
+                            if (timeInMillis in start..end && !isBeforeTimesTakeEffect && !isPaused(medication.id, timeInMillis)) {
                                 val key = "${medication.id}_${timeInMillis}"
                                 if (!dbReminderMap.containsKey(key)) {
                                     virtualReminders.add(
@@ -126,7 +134,8 @@ class GetRemindersBetweenDatesUseCase @Inject constructor(
                     (reminder.rescheduledToMillis ?: reminder.timeInMillis) > now
                 val afterTreatment = FrequencyCalculator.treatmentEndMillis(medication)
                     ?.let { reminder.timeInMillis >= it } == true
-                hiddenAsInactive || afterTreatment
+                val inPausePeriod = isPaused(reminder.medicationId, reminder.rescheduledToMillis ?: reminder.timeInMillis)
+                hiddenAsInactive || afterTreatment || inPausePeriod
             }
 
             (visibleDbReminders + virtualReminders).sortedBy { it.timeInMillis }

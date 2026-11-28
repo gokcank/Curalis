@@ -81,6 +81,7 @@ class MedicationRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteMedication(medication: Medication) {
+        dao.deletePauses(medication.id)
         dao.deleteMedicationTimes(medication.id)
         dao.deleteMedicationDays(medication.id)
         dao.deleteMedication(medication.toEntity())

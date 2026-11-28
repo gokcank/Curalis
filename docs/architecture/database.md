@@ -275,6 +275,13 @@ Database migrations must:
 
 Breaking migrations require documented justification.
 
+Pause and archive periods (ADR-014, database version 25): table `medication_pauses` (id, medicationId, reason
+`SUSPENDED`/`ARCHIVED`, startMillis, endMillis — empty while open), indexed by medicationId. It has no foreign key on
+purpose: medications are saved with "insert or replace", which would cascade-delete the periods; deleting a
+medication deletes its periods in the repository. The 24 → 25 migration opens a period at upgrade time for every
+medication that is already paused or archived. Backups (format version 3) carry the periods; restoring an older
+backup opens a period at restore time for paused or archived medications.
+
 ---
 
 # Backup

@@ -19,6 +19,7 @@ import com.gokcank.curalis.data.local.entity.DoctorEntity
 import com.gokcank.curalis.data.local.entity.EmergencyContactEntity
 import com.gokcank.curalis.data.local.entity.MedicationDaysEntity
 import com.gokcank.curalis.data.local.entity.MedicationEntity
+import com.gokcank.curalis.data.local.entity.MedicationPauseEntity
 import com.gokcank.curalis.data.local.entity.MedicationTimeEntity
 import com.gokcank.curalis.data.local.entity.ReminderEntity
 import com.gokcank.curalis.data.local.entity.StockHistoryEntity
@@ -39,9 +40,10 @@ import com.gokcank.curalis.data.local.entity.VitalReminderEntity
         EmergencyContactEntity::class,
         SymptomEntity::class,
         VitalReminderEntity::class,
-        DailyNoteEntity::class
+        DailyNoteEntity::class,
+        MedicationPauseEntity::class
     ],
-    version = 24,
+    version = 25,
     exportSchema = true
 )
 abstract class CuralisDatabase : RoomDatabase() {
