@@ -64,7 +64,7 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
 
 ## Status (as of 2026-11-28)
 - Project status: **active** (set 2026-11-18; source of truth: the brain page).
-- Latest release **1.9.0 (versionCode 17)**, 2026-11-28 (Drive-only automatic backup, optional encryption, ADR-013); Room DB version 24 (25 on main, unreleased); drug dictionary version 3.
+- Latest release **1.9.1 (versionCode 18)**, 2026-11-29 (pause/archive periods, ADR-014); Room DB version 25; drug dictionary version 3.
 - Revision plan (22 steps) and data-safety plan (ADR-011: automatic folder/Drive backup, DB rescue copy, PIN
   recovery, startup alarm repair) are done.
 - License: **all rights reserved** (ADR-012); README in English and Turkish, screenshots in `docs/screenshots/`.
@@ -74,7 +74,6 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
   break on a font-copy error. Verify with `./gradlew test` (debug + release), not only `testDebugUnitTest`.
 
 ## Open items
-- Pause/archive days bug fixed in `fbf834a` (ADR-014, Room DB 25); not released yet (1.9.1).
 - The calendar's "Doz Kayıtları" list says "no dose records" for today while the timeline shows today's pending doses
   (cause not checked; also before the pause fix).
 - Planned "Tedavi grubu" (treatment groups, not multiple persons): multi-select pause/resume, pause history, named
