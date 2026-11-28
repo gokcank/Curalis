@@ -30,6 +30,13 @@ interface MedicationDao {
     @Query("DELETE FROM medication_pauses WHERE medicationId = :medicationId")
     suspend fun deletePauses(medicationId: String)
 
+    @Query("UPDATE medication_pauses SET shiftDays = :days WHERE id = :pauseId")
+    suspend fun setPauseShiftDays(pauseId: String, days: Int)
+
+    /** "Kaldığı yerden" seçilerek kapanmış dönemler (ADR-015). */
+    @Query("SELECT * FROM medication_pauses WHERE medicationId = :medicationId AND shiftDays > 0 AND endMillis IS NOT NULL")
+    suspend fun getShiftedPauses(medicationId: String): List<MedicationPauseEntity>
+
     @Query("DELETE FROM treatment_group_members WHERE medicationId = :medicationId")
     suspend fun deleteGroupMemberships(medicationId: String)
 

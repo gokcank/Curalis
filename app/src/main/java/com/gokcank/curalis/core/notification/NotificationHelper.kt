@@ -500,6 +500,33 @@ class NotificationHelper @Inject constructor(
         notificationManager.notify(EVENING_SUMMARY_NOTIFICATION_ID, builder.build())
     }
 
+    /**
+     * Duraklatılan ilaçlar planlanan günde kendiliğinden yeniden başladı (ADR-015). İlaç adı
+     * içermez (kilit ekranı gizliliği); dokununca ana ekran açılır.
+     */
+    fun showTreatmentResumedNotification(count: Int) {
+        val contentIntent = Intent(context, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        val contentPendingIntent = PendingIntent.getActivity(
+            context,
+            TREATMENT_RESUMED_NOTIFICATION_ID,
+            contentIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val text = context.resources.getQuantityString(R.plurals.treatment_resumed_text, count, count)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID_PROACTIVE)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle(context.getString(R.string.treatment_resumed_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setSilent(notificationPreferences.isWithinQuietHours())
+            .setAutoCancel(true)
+            .setContentIntent(contentPendingIntent)
+        notificationManager.notify(TREATMENT_RESUMED_NOTIFICATION_ID, builder.build())
+    }
+
     companion object {
         /** İlk hatırlatma kanalı; ses değiştikten sonra "_v<n>" ekiyle yenileri açılır. */
         const val CHANNEL_ID = "medication_reminders_channel"
@@ -520,6 +547,7 @@ class NotificationHelper @Inject constructor(
         const val CHANNEL_ID_EVENING_SUMMARY = "evening_summary_channel"
         const val EVENING_SUMMARY_NOTIFICATION_ID = -1004
         const val AUTO_BACKUP_FAILED_NOTIFICATION_ID = -1005
+        const val TREATMENT_RESUMED_NOTIFICATION_ID = -1006
         const val ACTION_TAKEN = "com.gokcank.curalis.ACTION_TAKEN"
         const val ACTION_SNOOZE = "com.gokcank.curalis.ACTION_SNOOZE"
         const val ACTION_SKIP = "com.gokcank.curalis.ACTION_SKIP"

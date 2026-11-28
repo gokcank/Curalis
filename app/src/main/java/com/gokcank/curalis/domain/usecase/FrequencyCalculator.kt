@@ -15,12 +15,26 @@ object FrequencyCalculator {
      * 23 veya 25 saat sürebildiğini hesaba katarak hesaplar. Sabit "milisaniye / (24*60*60*1000)"
      * bölmesi DST geçişlerinde günü bir kaydırabilir.
      */
-    private fun calendarDaysBetween(startMillis: Long, endMillis: Long): Int {
+    fun calendarDaysBetween(startMillis: Long, endMillis: Long): Int {
         val zone = ZoneId.systemDefault()
         val startDate = Instant.ofEpochMilli(startMillis).atZone(zone).toLocalDate()
         val endDate = Instant.ofEpochMilli(endMillis).atZone(zone).toLocalDate()
         return ChronoUnit.DAYS.between(startDate, endDate).toInt()
     }
+
+    /** [millis] anının yerel gün başı. */
+    fun startOfDay(millis: Long): Long {
+        val zone = ZoneId.systemDefault()
+        return Instant.ofEpochMilli(millis).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+    }
+
+    /**
+     * "X günde bir" ve döngülü sayımda başlangıçtan [dayStartMillis] gününe kadar geçen gün sayısı;
+     * "kaldığı yerden" devam edilen aralar sayılmaz (ADR-015). Aradan önceki günler değişmez.
+     */
+    private fun scheduleDaysSinceStart(medication: Medication, medStartMillis: Long, dayStartMillis: Long): Int =
+        calendarDaysBetween(medStartMillis, dayStartMillis) -
+            medication.scheduleShifts.filter { dayStartMillis >= it.fromDayMillis }.sumOf { it.days }
 
     /**
      * Bir ilacın belirli bir günde alınması gerekip gerekmediğini, sıklık tipine göre hesaplar.
@@ -54,7 +68,7 @@ object FrequencyCalculator {
 
             FrequencyType.INTERVAL -> {
                 val interval = (medication.intervalDays ?: 2).coerceAtLeast(1)
-                val diffDays = calendarDaysBetween(medStartCal.timeInMillis, dayStartCal.timeInMillis)
+                val diffDays = scheduleDaysSinceStart(medication, medStartCal.timeInMillis, dayStartCal.timeInMillis)
                 diffDays >= 0 && diffDays % interval == 0
             }
 
@@ -72,7 +86,7 @@ object FrequencyCalculator {
                 val activeDays = (medication.activeDays ?: 21).coerceAtLeast(1)
                 val restDays = (medication.restDays ?: 7).coerceAtLeast(0)
                 val cycleLength = activeDays + restDays
-                val diffDays = calendarDaysBetween(medStartCal.timeInMillis, dayStartCal.timeInMillis)
+                val diffDays = scheduleDaysSinceStart(medication, medStartCal.timeInMillis, dayStartCal.timeInMillis)
                 if (diffDays < 0) {
                     false
                 } else if (medication.hasPlaceboDays) {
@@ -96,8 +110,10 @@ object FrequencyCalculator {
     fun treatmentEndMillis(medication: Medication): Long? {
         val days = medication.treatmentDurationDays?.takeIf { it > 0 } ?: return null
         val zone = ZoneId.systemDefault()
+        // "Kaldığı yerden" devam edilen aralar kadar tedavi uzar (ADR-015).
+        val shifted = days.toLong() + medication.scheduleShifts.sumOf { it.days }
         return Instant.ofEpochMilli(medication.startDate).atZone(zone).toLocalDate()
-            .plusDays(days.toLong())
+            .plusDays(shifted)
             .atStartOfDay(zone).toInstant().toEpochMilli()
     }
 
@@ -134,7 +150,7 @@ object FrequencyCalculator {
         val activeDays = (medication.activeDays ?: 21).coerceAtLeast(1)
         val restDays = (medication.restDays ?: 7).coerceAtLeast(0)
         val cycleLength = activeDays + restDays
-        val diffDays = calendarDaysBetween(medStartCal.timeInMillis, dayStartCal.timeInMillis)
+        val diffDays = scheduleDaysSinceStart(medication, medStartCal.timeInMillis, dayStartCal.timeInMillis)
         return diffDays >= 0 && (diffDays % cycleLength) >= activeDays
     }
 

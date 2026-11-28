@@ -43,6 +43,9 @@ class BootReceiver : BroadcastReceiver() {
     lateinit var notificationHelper: NotificationHelper
 
     @Inject
+    lateinit var autoResume: AutoResume
+
+    @Inject
     lateinit var vitalReminderRepository: com.gokcank.curalis.domain.repository.VitalReminderRepository
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -50,6 +53,8 @@ class BootReceiver : BroadcastReceiver() {
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
+                    // Telefon kapalıyken gelen dönüş günleri yakalanır; dönüş alarmı da yeniden kurulur (ADR-015).
+                    autoResume.run()
                     val medications = medicationRepository.getAllMedications().firstOrNull()
                         ?.filter { !it.isArchived && !it.isSuspended } ?: emptyList()
                     val now = System.currentTimeMillis()

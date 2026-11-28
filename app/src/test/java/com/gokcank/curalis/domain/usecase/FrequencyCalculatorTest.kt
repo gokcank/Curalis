@@ -3,6 +3,7 @@ package com.gokcank.curalis.domain.usecase
 import com.gokcank.curalis.domain.model.FrequencyType
 import com.gokcank.curalis.domain.model.Medication
 import com.gokcank.curalis.domain.model.MedicationTime
+import com.gokcank.curalis.domain.model.ScheduleShift
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -129,5 +130,39 @@ class FrequencyCalculatorTest {
         assertNull(FrequencyCalculator.treatmentEndMillis(medication))
         assertNull(FrequencyCalculator.remainingTreatmentDays(medication))
         assertEquals(true, FrequencyCalculator.shouldTakeOnDay(medication, dayStart(30)))
+    }
+
+    // --- "Kaldığı yerden devam" kayması (ADR-015) ---
+
+    private fun takeDays(medication: Medication, range: IntRange) =
+        range.filter { FrequencyCalculator.shouldTakeOnDay(medication, dayStart(it)) }
+
+    @Test
+    fun `every second day continues by the calendar without a shift and where it stopped with one`() {
+        val med = Medication(name = "B", frequencyType = FrequencyType.INTERVAL, intervalDays = 2, startDate = dayStart(0))
+        // Takvime göre: 0, 2, 4, 6...
+        assertEquals(listOf(0, 2, 4, 6), takeDays(med, 0..6))
+        // 1.-2. gün ara (o günler ara dönemi kaydıyla gizlenir), 3. gün "kaldığı yerden": sayım 3 gün kayar.
+        val shifted = med.copy(scheduleShifts = listOf(ScheduleShift(fromDayMillis = dayStart(3), days = 3)))
+        assertEquals("before the pause unchanged", listOf(0), takeDays(shifted, 0..0))
+        assertEquals("after resuming", listOf(3, 5), takeDays(shifted, 3..6))
+    }
+
+    @Test
+    fun `a cyclic schedule moves by the shift`() {
+        val med = Medication(name = "C", frequencyType = FrequencyType.CYCLIC, activeDays = 2, restDays = 2, startDate = dayStart(0))
+        assertEquals(listOf(0, 1, 4, 5), takeDays(med, 0..7))
+        val shifted = med.copy(scheduleShifts = listOf(ScheduleShift(dayStart(2), 2)))
+        // 2.-3. gün ara (gizlenir), 4. gün "kaldığı yerden": döngü 2 gün geriden sürer; 4→2, 5→3 dinlenme, 6→4, 7→5 etkin.
+        assertEquals(listOf(0, 1), takeDays(shifted, 0..1))
+        assertEquals(listOf(6, 7), takeDays(shifted, 4..7))
+    }
+
+    @Test
+    fun `the treatment end moves by every shift`() {
+        val med = Medication(name = "T", frequencyType = FrequencyType.DAILY, treatmentDurationDays = 5, startDate = dayStart(0))
+        assertEquals(dayStart(5), FrequencyCalculator.treatmentEndMillis(med))
+        val shifted = med.copy(scheduleShifts = listOf(ScheduleShift(dayStart(2), 3), ScheduleShift(dayStart(9), 1)))
+        assertEquals(dayStart(9), FrequencyCalculator.treatmentEndMillis(shifted))
     }
 }

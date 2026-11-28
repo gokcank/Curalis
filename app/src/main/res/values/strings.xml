@@ -695,6 +695,11 @@
     <string name="missed_while_off_text">Tap to check them on the timeline.</string>
     <string name="notification_channel_name_evening_summary">Evening Summary</string>
     <string name="notification_channel_desc_evening_summary">One notification in the evening if some of today\'s doses are not marked</string>
+    <string name="treatment_resumed_title">Treatment resumed</string>
+    <plurals name="treatment_resumed_text">
+        <item quantity="one">%d paused medication started again today.</item>
+        <item quantity="other">%d paused medications started again today.</item>
+    </plurals>
     <plurals name="evening_summary_title">
         <item quantity="one">%d dose is not marked today</item>
         <item quantity="other">%d doses are not marked today</item>

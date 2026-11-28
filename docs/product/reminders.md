@@ -86,8 +86,19 @@ reminders and alarms; resuming or unarchiving sets them again from that moment. 
 evening summary), also after the medication is active again. On the day it becomes active again, doses after that
 moment are shown. Doses taken or skipped before the pause keep their record.
 
-A pause does not shift "every X days" or cyclic counting (counted from the first start date) and does not extend the
-treatment duration.
+Treatment groups (ADR-015): a medication may belong to several groups. It is inactive when it is paused on its own
+or when it has groups and all of them are paused. Every change (own pause, group pause, adding to or removing from a
+group, deleting a group, automatic resume) goes through one place that updates the flags, the pause periods, the
+upcoming reminders and the alarms together.
+
+Automatic resume: a pause may carry a resume date. At the start of that day an alarm resumes the medication or group
+and posts one notification without medication names; a missed alarm is caught up on app start, phone start and in the
+daily repair.
+
+Continue by the calendar or where it stopped: by default a pause does not shift "every X days" or cyclic counting
+(counted from the first start date) and does not extend the treatment duration. When resuming, the user may choose
+"where it stopped" for such medications: counting and the treatment end then move later by the whole days of the
+stop, from the day of resuming; days before the pause do not change.
 
 ---
 

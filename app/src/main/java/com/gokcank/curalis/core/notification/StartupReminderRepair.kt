@@ -19,13 +19,16 @@ import javax.inject.Singleton
 @Singleton
 class StartupReminderRepair @Inject constructor(
     private val reminderRescheduler: ReminderRescheduler,
-    private val alarmScheduler: AlarmScheduler
+    private val alarmScheduler: AlarmScheduler,
+    private val autoResume: AutoResume
 ) {
     private val done = AtomicBoolean(false)
 
     suspend fun runOnce() {
         if (!done.compareAndSet(false, true)) return
         try {
+            // Kaçırılmış otomatik dönüşler önce yakalanır (ADR-015); dönüş alarmı da yeniden kurulur.
+            autoResume.run()
             reminderRescheduler.scheduleAll()
             alarmScheduler.scheduleMorningReminder()
             alarmScheduler.scheduleEveningSummary()

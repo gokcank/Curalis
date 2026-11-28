@@ -43,8 +43,9 @@ private class FakeMedicationRepository(private val medications: List<Medication>
 
 private class FakeMedicationPauseRepository(private val pauses: List<MedicationPause> = emptyList()) : MedicationPauseRepository {
     override fun getAllPauses(): Flow<List<MedicationPause>> = flowOf(pauses)
-    override suspend fun openPause(medicationId: String, reason: PauseReason, atMillis: Long) {}
+    override suspend fun openPause(medicationId: String, reason: PauseReason, atMillis: Long, plannedEndMillis: Long?, shiftOnAutoResume: Boolean) {}
     override suspend fun closePause(medicationId: String, reason: PauseReason, atMillis: Long) {}
+    override suspend fun setShiftDays(pauseId: String, days: Int) {}
 }
 
 /**

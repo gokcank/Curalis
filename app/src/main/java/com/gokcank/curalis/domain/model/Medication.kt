@@ -59,7 +59,9 @@ data class Medication(
     // (yarının başlangıcı). Bu andan önce yeni saatler için doz kaydı üretilmez ve alarm
     // kurulmaz; bugünün eski saatteki dozları korunur. null = saatler zaten geçerli.
     val timesEffectiveFrom: Long? = null,
-    val times: List<MedicationTime> = emptyList()
+    val times: List<MedicationTime> = emptyList(),
+    // "Kaldığı yerden devam" kaymaları (ADR-015); ara dönemlerinden okunur, ilaç satırında saklanmaz.
+    val scheduleShifts: List<ScheduleShift> = emptyList()
 )
 
 data class MedicationTime(

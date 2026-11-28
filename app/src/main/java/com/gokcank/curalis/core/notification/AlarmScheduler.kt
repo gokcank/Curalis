@@ -337,6 +337,25 @@ class AlarmScheduler @Inject constructor(
         alarmManager.cancel(eveningSummaryPendingIntent())
     }
 
+    private fun autoResumePendingIntent(): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        AUTO_RESUME_REQUEST_CODE,
+        Intent(context, AutoResumeReceiver::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    /**
+     * Bir sonraki otomatik dönüş anına (dönüş gününün başı) tek bir alarm kurar; dönüş yoksa
+     * alarmı kaldırır (ADR-015). Alıcı çalıştığında bir sonrakini yeniden kurar.
+     */
+    fun scheduleAutoResume(triggerAtMillis: Long?) {
+        if (triggerAtMillis == null) {
+            alarmManager.cancel(autoResumePendingIntent())
+            return
+        }
+        setExactAlarm(maxOf(triggerAtMillis, System.currentTimeMillis() + 1_000), autoResumePendingIntent())
+    }
+
     private fun vitalReminderPendingIntent(type: com.gokcank.curalis.domain.model.VitalType): PendingIntent {
         val intent = Intent(context, VitalReminderReceiver::class.java).apply {
             putExtra(EXTRA_VITAL_TYPE, type.name)
@@ -423,6 +442,7 @@ class AlarmScheduler @Inject constructor(
         const val KIND_APPOINTMENT = "appointment"
         private const val MORNING_REMINDER_REQUEST_CODE = -2001
         private const val EVENING_SUMMARY_REQUEST_CODE = -2002
+        private const val AUTO_RESUME_REQUEST_CODE = -2003
 
         /**
          * Günün [minutesOfDay] dakikasına (yerel saat) denk gelen bir sonraki an: bugün o saat

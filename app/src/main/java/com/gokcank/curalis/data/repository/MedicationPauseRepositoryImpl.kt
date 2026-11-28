@@ -17,18 +17,32 @@ class MedicationPauseRepositoryImpl @Inject constructor(
     override fun getAllPauses(): Flow<List<MedicationPause>> =
         dao.getAllPauses().map { rows -> rows.mapNotNull { it.toDomain() } }
 
-    override suspend fun openPause(medicationId: String, reason: PauseReason, atMillis: Long) {
-        if (dao.getOpenPause(medicationId, reason.name) != null) return
+    override suspend fun openPause(
+        medicationId: String,
+        reason: PauseReason,
+        atMillis: Long,
+        plannedEndMillis: Long?,
+        shiftOnAutoResume: Boolean
+    ) {
+        val open = dao.getOpenPause(medicationId, reason.name)
+        if (open != null) {
+            dao.insertPause(open.copy(plannedEndMillis = plannedEndMillis, shiftOnAutoResume = shiftOnAutoResume))
+            return
+        }
         dao.insertPause(
             MedicationPauseEntity(
                 id = UUID.randomUUID().toString(),
                 medicationId = medicationId,
                 reason = reason.name,
                 startMillis = atMillis,
-                endMillis = null
+                endMillis = null,
+                plannedEndMillis = plannedEndMillis,
+                shiftOnAutoResume = shiftOnAutoResume
             )
         )
     }
+
+    override suspend fun setShiftDays(pauseId: String, days: Int) = dao.setPauseShiftDays(pauseId, days)
 
     override suspend fun closePause(medicationId: String, reason: PauseReason, atMillis: Long) {
         dao.closeOpenPauses(medicationId, reason.name, atMillis)

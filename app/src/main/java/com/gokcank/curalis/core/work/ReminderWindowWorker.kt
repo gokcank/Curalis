@@ -32,11 +32,13 @@ class ReminderWindowWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val medicationRepository: MedicationRepository,
     private val generateUpcomingRemindersUseCase: GenerateUpcomingRemindersUseCase,
-    private val alarmScheduler: AlarmScheduler
+    private val alarmScheduler: AlarmScheduler,
+    private val autoResume: com.gokcank.curalis.core.notification.AutoResume
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
         return try {
+            autoResume.run()
             val medications = medicationRepository.getAllMedications().firstOrNull()
                 ?.filter { !it.isArchived && !it.isSuspended } ?: emptyList()
 

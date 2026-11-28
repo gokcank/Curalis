@@ -74,6 +74,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".core.notification.AutoResumeReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".core.notification.VitalReminderReceiver"
             android:exported="false" />
 

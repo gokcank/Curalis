@@ -697,6 +697,11 @@
     <string name="missed_while_off_text">Zaman çizelgesinde kontrol etmek için dokunun.</string>
     <string name="notification_channel_name_evening_summary">Akşam Özeti</string>
     <string name="notification_channel_desc_evening_summary">Bugünün dozlarından işaretlenmemiş olan varsa akşam tek bildirim</string>
+    <string name="treatment_resumed_title">Tedavi yeniden başladı</string>
+    <plurals name="treatment_resumed_text">
+        <item quantity="one">Duraklatılan %d ilaç bugün yeniden başladı.</item>
+        <item quantity="other">Duraklatılan %d ilaç bugün yeniden başladı.</item>
+    </plurals>
     <plurals name="evening_summary_title">
         <item quantity="one">Bugün %d doz işaretlenmedi</item>
         <item quantity="other">Bugün %d doz işaretlenmedi</item>
