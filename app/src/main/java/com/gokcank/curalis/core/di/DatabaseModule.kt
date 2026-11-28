@@ -35,6 +35,12 @@ object DatabaseModule {
 
     @Provides
     @Singleton
+    fun provideTreatmentGroupDao(db: CuralisDatabase): com.gokcank.curalis.data.local.dao.TreatmentGroupDao {
+        return db.treatmentGroupDao
+    }
+
+    @Provides
+    @Singleton
     fun provideMedicationDao(db: CuralisDatabase): MedicationDao {
         return db.medicationDao
     }

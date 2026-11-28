@@ -30,6 +30,9 @@ interface MedicationDao {
     @Query("DELETE FROM medication_pauses WHERE medicationId = :medicationId")
     suspend fun deletePauses(medicationId: String)
 
+    @Query("DELETE FROM treatment_group_members WHERE medicationId = :medicationId")
+    suspend fun deleteGroupMemberships(medicationId: String)
+
     @Query("SELECT * FROM medications ORDER BY name ASC")
     fun getAllMedications(): Flow<List<MedicationEntity>>
 

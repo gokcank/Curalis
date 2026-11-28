@@ -77,7 +77,7 @@ class SuspendMedicationUseCase @Inject constructor(
     private val pauseRepository: MedicationPauseRepository
 ) {
     suspend operator fun invoke(medication: Medication, now: Long = System.currentTimeMillis()) {
-        repository.updateMedication(medication.copy(isSuspended = true))
+        repository.updateMedication(medication.copy(isSuspended = true, manuallySuspended = true))
         // Ara dönemi saklanır; devam edilince bu günler doz göstermez (ADR-014).
         pauseRepository.openPause(medication.id, PauseReason.SUSPENDED, now)
         // Önümüzdeki günler için önceden yazılmış dozlar silinir; yoksa zaman çizelgesinde
@@ -94,7 +94,7 @@ class ResumeMedicationUseCase @Inject constructor(
     private val pauseRepository: MedicationPauseRepository
 ) {
     suspend operator fun invoke(medication: Medication, now: Long = System.currentTimeMillis()) {
-        repository.updateMedication(medication.copy(isSuspended = false))
+        repository.updateMedication(medication.copy(isSuspended = false, manuallySuspended = false))
         pauseRepository.closePause(medication.id, PauseReason.SUSPENDED, now)
     }
 }

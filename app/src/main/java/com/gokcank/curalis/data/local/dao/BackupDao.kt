@@ -11,6 +11,8 @@ import com.gokcank.curalis.data.local.entity.EmergencyContactEntity
 import com.gokcank.curalis.data.local.entity.MedicationDaysEntity
 import com.gokcank.curalis.data.local.entity.MedicationEntity
 import com.gokcank.curalis.data.local.entity.MedicationPauseEntity
+import com.gokcank.curalis.data.local.entity.TreatmentGroupEntity
+import com.gokcank.curalis.data.local.entity.TreatmentGroupMemberEntity
 import com.gokcank.curalis.data.local.entity.MedicationTimeEntity
 import com.gokcank.curalis.data.local.entity.ReminderEntity
 import com.gokcank.curalis.data.local.entity.StockHistoryEntity
@@ -125,6 +127,24 @@ interface BackupDao {
 
     @Query("DELETE FROM medication_pauses")
     suspend fun deleteAllMedicationPauses()
+
+    @Query("SELECT * FROM treatment_groups")
+    suspend fun getAllTreatmentGroups(): List<TreatmentGroupEntity>
+
+    @Query("SELECT * FROM treatment_group_members")
+    suspend fun getAllTreatmentGroupMembers(): List<TreatmentGroupMemberEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTreatmentGroups(groups: List<TreatmentGroupEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTreatmentGroupMembers(members: List<TreatmentGroupMemberEntity>)
+
+    @Query("DELETE FROM treatment_groups")
+    suspend fun deleteAllTreatmentGroups()
+
+    @Query("DELETE FROM treatment_group_members")
+    suspend fun deleteAllTreatmentGroupMembers()
 
     @Query("DELETE FROM emergency_contacts")
     suspend fun deleteAllEmergencyContacts()

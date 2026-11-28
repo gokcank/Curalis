@@ -9,6 +9,8 @@ import com.gokcank.curalis.data.local.entity.EmergencyContactEntity
 import com.gokcank.curalis.data.local.entity.MedicationDaysEntity
 import com.gokcank.curalis.data.local.entity.MedicationEntity
 import com.gokcank.curalis.data.local.entity.MedicationPauseEntity
+import com.gokcank.curalis.data.local.entity.TreatmentGroupEntity
+import com.gokcank.curalis.data.local.entity.TreatmentGroupMemberEntity
 import com.gokcank.curalis.data.local.entity.MedicationTimeEntity
 import com.gokcank.curalis.data.local.entity.ReminderEntity
 import com.gokcank.curalis.data.local.entity.StockHistoryEntity
@@ -178,5 +180,42 @@ class LocalBackupManagerTest {
         val pauses = target.backupDao.getAllMedicationPauses()
         assertEquals(setOf("paused" to "SUSPENDED", "archived" to "ARCHIVED"), pauses.map { it.medicationId to it.reason }.toSet())
         pauses.forEach { assertNull(it.endMillis); assertEquals(true, it.startMillis >= before) }
+    }
+
+    // --- Tedavi grupları (ADR-015) ---
+
+    @Test
+    fun `treatment groups and memberships survive a round trip and replace the old ones`() = runBlocking {
+        seedOneOfEverything(source)
+        source.backupDao.insertTreatmentGroups(listOf(TreatmentGroupEntity("g1", "Kış kürü", 5L, pausedSince = 6L, plannedResumeMillis = 7L, shiftOnAutoResume = true)))
+        source.backupDao.insertTreatmentGroupMembers(listOf(TreatmentGroupMemberEntity("g1", "m1")))
+        target.backupDao.insertTreatmentGroups(listOf(TreatmentGroupEntity("old", "Eski", 1L, null, null, false)))
+        target.backupDao.insertTreatmentGroupMembers(listOf(TreatmentGroupMemberEntity("old", "x")))
+
+        LocalBackupManager(target, gson).importData(LocalBackupManager(source, gson).exportData())
+
+        assertEquals(listOf(TreatmentGroupEntity("g1", "Kış kürü", 5L, 6L, 7L, true)), target.backupDao.getAllTreatmentGroups())
+        assertEquals(listOf(TreatmentGroupMemberEntity("g1", "m1")), target.backupDao.getAllTreatmentGroupMembers())
+    }
+
+    @Test
+    fun `an older backup marks paused medications as paused on their own and has no groups`() = runBlocking {
+        source.backupDao.insertMedications(listOf(
+            MedicationEntity(id = "paused", name = "A", barcode = null, activeIngredient = null, form = null, dosage = null, unit = null, notes = null, isSuspended = true),
+            MedicationEntity(id = "active", name = "B", barcode = null, activeIngredient = null, form = null, dosage = null, unit = null, notes = null)
+        ))
+        val v3 = JsonParser.parseString(LocalBackupManager(source, gson).exportData()).asJsonObject.apply {
+            remove("treatmentGroups")
+            remove("treatmentGroupMembers")
+            get("medications").asJsonArray.forEach { it.asJsonObject.remove("manuallySuspended") }
+            addProperty("version", 3)
+        }.toString()
+        target.backupDao.insertTreatmentGroups(listOf(TreatmentGroupEntity("old", "Eski", 1L, null, null, false)))
+
+        LocalBackupManager(target, gson).importData(v3)
+
+        val manual = target.backupDao.getAllMedications().associate { it.id to it.manuallySuspended }
+        assertEquals(mapOf("paused" to true, "active" to false), manual)
+        assertEquals(emptyList<TreatmentGroupEntity>(), target.backupDao.getAllTreatmentGroups())
     }
 }

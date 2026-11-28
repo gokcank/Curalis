@@ -37,7 +37,8 @@ class MedicationPauseRepositoryImpl @Inject constructor(
 
 fun MedicationPauseEntity.toDomain(): MedicationPause? {
     val parsedReason = PauseReason.entries.find { it.name == reason } ?: return null
-    return MedicationPause(id, medicationId, parsedReason, startMillis, endMillis)
+    return MedicationPause(id, medicationId, parsedReason, startMillis, endMillis, plannedEndMillis, shiftDays, shiftOnAutoResume)
 }
 
-fun MedicationPause.toEntity() = MedicationPauseEntity(id, medicationId, reason.name, startMillis, endMillis)
+fun MedicationPause.toEntity() =
+    MedicationPauseEntity(id, medicationId, reason.name, startMillis, endMillis, plannedEndMillis, shiftDays, shiftOnAutoResume)

@@ -16,5 +16,8 @@ data class MedicationPauseEntity(
     val medicationId: String,
     val reason: String,
     val startMillis: Long,
-    val endMillis: Long?
+    val endMillis: Long?,
+    val plannedEndMillis: Long? = null,
+    val shiftDays: Int = 0,
+    val shiftOnAutoResume: Boolean = false
 )

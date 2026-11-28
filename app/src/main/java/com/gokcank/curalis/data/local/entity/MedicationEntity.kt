@@ -32,6 +32,8 @@ data class MedicationEntity(
     val isVerifiedSource: Boolean = false,
     val isArchived: Boolean = false,
     val isSuspended: Boolean = false,
+    /** İlacın kendisi "Askıya Al" ile durduruldu mu (ADR-015); [isSuspended] gruplarla birlikte hesaplanır. */
+    val manuallySuspended: Boolean = false,
     val treatmentDurationDays: Int? = null,
     val rxNumber: String? = null,
     val photoPath: String? = null,

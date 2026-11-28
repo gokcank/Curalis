@@ -225,7 +225,43 @@ val MIGRATION_24_25 = object : Migration(24, 25) {
     }
 }
 
+val MIGRATION_25_26 = object : Migration(25, 26) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Tedavi grupları (ADR-015).
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS treatment_groups (
+                id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                createdAt INTEGER NOT NULL,
+                pausedSince INTEGER,
+                plannedResumeMillis INTEGER,
+                shiftOnAutoResume INTEGER NOT NULL,
+                PRIMARY KEY(id)
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS treatment_group_members (
+                groupId TEXT NOT NULL,
+                medicationId TEXT NOT NULL,
+                PRIMARY KEY(groupId, medicationId)
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_treatment_group_members_medicationId ON treatment_group_members (medicationId)")
+        // İlacın kendi askısı ayrı tutulur; bugün askıda olanlar kendi askısıyla durmuş sayılır.
+        db.execSQL("ALTER TABLE medications ADD COLUMN manuallySuspended INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE medications SET manuallySuspended = isSuspended")
+        // Ara dönemlerine planlanan dönüş ve "kaldığı yerden" kayması.
+        db.execSQL("ALTER TABLE medication_pauses ADD COLUMN plannedEndMillis INTEGER")
+        db.execSQL("ALTER TABLE medication_pauses ADD COLUMN shiftDays INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE medication_pauses ADD COLUMN shiftOnAutoResume INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 val CURALIS_MIGRATIONS = arrayOf(
     MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22,
-    MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25
+    MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26
 )

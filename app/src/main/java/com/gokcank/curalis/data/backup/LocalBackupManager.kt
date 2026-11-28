@@ -30,7 +30,9 @@ class LocalBackupManager @Inject constructor(
             symptoms = backupDao.getAllSymptoms(),
             vitalReminders = backupDao.getAllVitalReminders(),
             dailyNotes = backupDao.getAllDailyNotes(),
-            medicationPauses = backupDao.getAllMedicationPauses()
+            medicationPauses = backupDao.getAllMedicationPauses(),
+            treatmentGroups = backupDao.getAllTreatmentGroups(),
+            treatmentGroupMembers = backupDao.getAllTreatmentGroupMembers()
         )
 
         return@withContext gson.toJson(backupData)
@@ -60,7 +62,14 @@ class LocalBackupManager @Inject constructor(
                     backupDao.insertEmergencyContacts(it)
                 }
 
-                backupDao.insertMedications(backupData.medications)
+                // Before version 4 a paused medication was always paused on its own (ADR-015).
+                backupDao.insertMedications(
+                    if (backupData.version < 4) {
+                        backupData.medications.map { it.copy(manuallySuspended = it.isSuspended) }
+                    } else {
+                        backupData.medications
+                    }
+                )
                 backupDao.insertMedicationDays(backupData.medicationDays)
                 backupDao.insertMedicationTimes(backupData.medicationTimes)
                 backupDao.insertReminders(backupData.reminders)
@@ -101,6 +110,12 @@ class LocalBackupManager @Inject constructor(
                 // Pause and archive periods belong to the medications just replaced, so the old
                 // ones always go. A backup older than version 3 has none: a paused or archived
                 // medication then gets a period starting now (ADR-014), as the update does.
+                // Groups belong to the medications just replaced as well; an older backup has none.
+                backupDao.deleteAllTreatmentGroupMembers()
+                backupDao.deleteAllTreatmentGroups()
+                backupData.treatmentGroups?.let { backupDao.insertTreatmentGroups(it) }
+                backupData.treatmentGroupMembers?.let { backupDao.insertTreatmentGroupMembers(it) }
+
                 backupDao.deleteAllMedicationPauses()
                 backupDao.insertMedicationPauses(
                     backupData.medicationPauses ?: MedicationPauseBackfill.openPeriodsFor(

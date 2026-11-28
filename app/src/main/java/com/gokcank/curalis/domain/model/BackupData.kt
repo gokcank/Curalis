@@ -11,6 +11,8 @@ import com.gokcank.curalis.data.local.entity.MedicationTimeEntity
 import com.gokcank.curalis.data.local.entity.ReminderEntity
 import com.gokcank.curalis.data.local.entity.StockHistoryEntity
 import com.gokcank.curalis.data.local.entity.SymptomEntity
+import com.gokcank.curalis.data.local.entity.TreatmentGroupEntity
+import com.gokcank.curalis.data.local.entity.TreatmentGroupMemberEntity
 import com.gokcank.curalis.data.local.entity.VitalEntity
 import com.gokcank.curalis.data.local.entity.VitalReminderEntity
 
@@ -39,9 +41,12 @@ data class BackupData(
     val vitalReminders: List<VitalReminderEntity>? = null,
     val dailyNotes: List<DailyNoteEntity>? = null,
     /** Version 3: pause and archive periods (ADR-014); null in older backups. */
-    val medicationPauses: List<MedicationPauseEntity>? = null
+    val medicationPauses: List<MedicationPauseEntity>? = null,
+    /** Version 4: treatment groups and memberships (ADR-015); null in older backups. */
+    val treatmentGroups: List<TreatmentGroupEntity>? = null,
+    val treatmentGroupMembers: List<TreatmentGroupMemberEntity>? = null
 ) {
     companion object {
-        const val CURRENT_VERSION = 3
+        const val CURRENT_VERSION = 4
     }
 }

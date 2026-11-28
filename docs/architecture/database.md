@@ -282,6 +282,15 @@ medication deletes its periods in the repository. The 24 → 25 migration opens 
 medication that is already paused or archived. Backups (format version 3) carry the periods; restoring an older
 backup opens a period at restore time for paused or archived medications.
 
+Treatment groups (ADR-015, database version 26): table `treatment_groups` (id, name, createdAt, pausedSince,
+plannedResumeMillis, shiftOnAutoResume) and `treatment_group_members` (groupId, medicationId; primary key both,
+indexed by medicationId; no foreign key for the same reason as above, memberships are deleted with the medication).
+`medications.manuallySuspended` keeps the medication's own pause apart from pauses caused by its groups;
+`isSuspended` stays the single "inactive" flag the app reads. `medication_pauses` gains `plannedEndMillis`
+(automatic resume), `shiftDays` and `shiftOnAutoResume`, and the reason `GROUP`. The 25 → 26 migration copies
+`isSuspended` into `manuallySuspended`. Backups (format version 4) carry groups and memberships; restoring an older
+backup marks paused medications as paused on their own.
+
 ---
 
 # Backup

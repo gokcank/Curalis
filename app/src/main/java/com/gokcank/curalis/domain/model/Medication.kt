@@ -41,6 +41,9 @@ data class Medication(
     // üretilmez ve alarmlar kurulmaz — geçici duraklatma (ör. tedaviye ara verildi).
     // Kullanıcı istediğinde "Devam Et" ile kaldığı yerden devam eder.
     val isSuspended: Boolean = false,
+    // İlacın kendisi "Askıya Al" ile durduruldu mu (ADR-015). [isSuspended] bunun ve tedavi
+    // gruplarının birlikte sonucudur; uygulamanın geri kalanı yalnızca [isSuspended]'ı okur.
+    val manuallySuspended: Boolean = false,
     // Tedavi süresi (gün) — ilaç kutusunun son kullanma tarihinden (expiryDate) farklı
     // olarak, bu tedavinin kaç gün süreceğini belirtir (ör. "10 günlük antibiyotik").
     // Yalnızca bilgilendirme amaçlıdır; süre dolduğunda ilaç otomatik arşivlenmez.

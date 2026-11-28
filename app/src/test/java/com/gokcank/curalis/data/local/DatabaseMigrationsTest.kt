@@ -28,7 +28,7 @@ import java.io.File
 class DatabaseMigrationsTest {
 
     private val oldestVersion = 7
-    private val latestVersion = 25
+    private val latestVersion = 26
     private val context = RuntimeEnvironment.getApplication()
 
     @Test
@@ -119,6 +119,33 @@ class DatabaseMigrationsTest {
             pauses.forEach { pause ->
                 assertNull(pause.endMillis)
                 assertTrue("period starts at upgrade time", pause.startMillis >= before)
+            }
+        }
+    }
+
+    @Test
+    fun `moving to version 26 keeps paused medications paused on their own and adds the group tables`() {
+        val name = "migration-groups"
+        createDatabaseAtVersion(name, 24).use { db ->
+            insertMedicationAtVersion24(db, "active", suspended = false, archived = false)
+            insertMedicationAtVersion24(db, "paused", suspended = true, archived = false)
+        }
+
+        withRoom(name) { room ->
+            val db = room.openHelper.writableDatabase
+            db.query("SELECT id, manuallySuspended FROM medications ORDER BY id").use { c ->
+                val rows = mutableMapOf<String, Int>()
+                while (c.moveToNext()) rows[c.getString(0)] = c.getInt(1)
+                assertEquals(mapOf("active" to 0, "paused" to 1), rows)
+            }
+            db.query("SELECT plannedEndMillis, shiftDays, shiftOnAutoResume FROM medication_pauses WHERE medicationId = 'paused'").use { c ->
+                c.moveToFirst()
+                assertNull(c.getString(0))
+                assertEquals(0, c.getInt(1))
+                assertEquals(0, c.getInt(2))
+            }
+            for (table in listOf("treatment_groups", "treatment_group_members")) {
+                db.query("SELECT COUNT(*) FROM $table").use { c -> c.moveToFirst(); assertEquals(table, 0, c.getInt(0)) }
             }
         }
     }
