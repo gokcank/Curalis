@@ -3,6 +3,12 @@ package com.gokcank.curalis.presentation.medication.list
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.filled.CreateNewFolder
+import androidx.compose.material.icons.filled.FolderOff
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -119,6 +125,20 @@ fun MedicationListScreen(
     var medicationToDelete by remember { mutableStateOf<Medication?>(null) }
     var medicationToEnd by remember { mutableStateOf<Medication?>(null) }
     var stockDialogFor by remember { mutableStateOf<Medication?>(null) }
+    // Tedavi grupları ve seçim modu (ADR-015).
+    val groups by viewModel.groups.collectAsState()
+    val membership by viewModel.membership.collectAsState()
+    val pausesByMedication by viewModel.pausesByMedication.collectAsState()
+    val selection by viewModel.selection.collectAsState()
+    var groupDialog by remember { mutableStateOf<GroupDialog?>(null) }
+    androidx.activity.compose.BackHandler(enabled = selection.isNotEmpty()) { viewModel.clearSelection() }
+    GroupDialogHost(
+        dialog = groupDialog,
+        groups = groups,
+        viewModel = viewModel,
+        onShow = { groupDialog = it },
+        onClose = { groupDialog = null }
+    )
 
     stockDialogFor?.let { med ->
         StockShortcutDialog(
@@ -258,10 +278,50 @@ fun MedicationListScreen(
     val shareEmptyMessage = stringResource(R.string.share_list_empty)
     val shareChooserTitle = stringResource(R.string.share_list_action)
 
+    val groupNames = groups.associate { it.id to it.name }
+
+    @Composable
+    fun ActiveMedicationCard(medication: Medication, inGroupId: String?) {
+        val medicationGroups = membership[medication.id].orEmpty().mapNotNull { id -> groups.find { it.id == id } }
+        MedicationItem(
+            medication = medication,
+            onClick = { onNavigateToAddEdit(medication.id) },
+            onTakeDose = { viewModel.takeDose(medication.id) },
+            onDelete = { medicationToDelete = medication },
+            onEndTreatment = { medicationToEnd = medication },
+            onStockClick = { stockDialogFor = medication },
+            onToggleSuspend = {
+                groupDialog = if (medication.manuallySuspended) {
+                    GroupDialog.ResumeMeds(setOf(medication.id))
+                } else {
+                    GroupDialog.PauseMeds(setOf(medication.id))
+                }
+            },
+            selectionMode = selection.isNotEmpty(),
+            selected = medication.id in selection,
+            onToggleSelection = { viewModel.toggleSelection(medication.id) },
+            pausedGroupNames = medicationGroups.filter { it.isPaused }.map { it.name },
+            plannedResumeMillis = pausesByMedication[medication.id].orEmpty()
+                .firstOrNull { it.reason == com.gokcank.curalis.domain.model.PauseReason.SUSPENDED && it.endMillis == null }
+                ?.plannedEndMillis,
+            pauses = pausesByMedication[medication.id].orEmpty(),
+            groupNamesText = medicationGroups.joinToString(", ") { it.name },
+            onRemoveFromGroup = inGroupId?.let { groupId -> { viewModel.removeFromGroup(groupId, medication.id, continueWhereStopped = false) } }
+        )
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
+            if (selection.isNotEmpty()) {
+                SelectionTopBar(
+                    count = selection.size,
+                    onClose = viewModel::clearSelection,
+                    onPause = { groupDialog = GroupDialog.PauseMeds(selection) },
+                    onResume = { groupDialog = GroupDialog.ResumeMeds(selection) },
+                    onAddToGroup = { groupDialog = GroupDialog.PickGroup(selection) }
+                )
+            } else TopAppBar(
                 title = { Text(stringResource(R.string.my_medications), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
@@ -293,6 +353,12 @@ fun MedicationListScreen(
                         Icon(
                             imageVector = Icons.Default.History,
                             contentDescription = stringResource(R.string.refill_history_content_desc)
+                        )
+                    }
+                    IconButton(onClick = { groupDialog = GroupDialog.NewGroup(emptySet()) }) {
+                        Icon(
+                            imageVector = Icons.Default.CreateNewFolder,
+                            contentDescription = stringResource(R.string.treatment_group_create)
                         )
                     }
                     IconButton(onClick = { showReportOptionsDialog = true }) {
@@ -379,7 +445,47 @@ fun MedicationListScreen(
                     modifier = Modifier.fillMaxSize().padding(top = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(visibleMedications, key = { it.id }) { medication ->
+                    // Aktif sekmede gruplar başlık olarak görünür; bir ilaç birden çok grubun altında
+                    // yer alabilir. Arama yapılırken düz liste gösterilir.
+                    if (selectedTab == 0 && searchQuery.isBlank() && groups.isNotEmpty()) {
+                        val groupedIds = membership.keys
+                        groups.forEach { group ->
+                            item(key = "group_${group.id}") {
+                                TreatmentGroupHeader(
+                                    group = group,
+                                    onPause = { groupDialog = GroupDialog.PauseGroup(group.id) },
+                                    onResume = { groupDialog = GroupDialog.ResumeGroup(group.id) },
+                                    onRename = { groupDialog = GroupDialog.RenameGroup(group.id) },
+                                    onDelete = { groupDialog = GroupDialog.DeleteGroup(group.id) }
+                                )
+                            }
+                            val members = visibleMedications.filter { group.id in membership[it.id].orEmpty() }
+                            if (members.isEmpty()) {
+                                item(key = "group_empty_${group.id}") {
+                                    Text(
+                                        stringResource(R.string.treatment_group_empty),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            items(members, key = { "${group.id}_${it.id}" }) { medication ->
+                                ActiveMedicationCard(medication, inGroupId = group.id)
+                            }
+                        }
+                        val ungrouped = visibleMedications.filter { it.id !in groupedIds }
+                        if (ungrouped.isNotEmpty()) {
+                            item(key = "ungrouped_header") {
+                                Text(
+                                    stringResource(R.string.treatment_group_ungrouped),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(top = 8.dp).semantics { heading() }
+                                )
+                            }
+                            items(ungrouped, key = { "none_${it.id}" }) { medication -> ActiveMedicationCard(medication, inGroupId = null) }
+                        }
+                    } else items(visibleMedications, key = { it.id }) { medication ->
                         if (selectedTab == 1) {
                             ArchivedMedicationItem(
                                 medication = medication,
@@ -387,21 +493,7 @@ fun MedicationListScreen(
                                 onDeleteForever = { medicationToDelete = medication }
                             )
                         } else {
-                            MedicationItem(
-                                medication = medication,
-                                onClick = { onNavigateToAddEdit(medication.id) },
-                                onTakeDose = { viewModel.takeDose(medication.id) },
-                                onDelete = { medicationToDelete = medication },
-                                onEndTreatment = { medicationToEnd = medication },
-                                onStockClick = { stockDialogFor = medication },
-                                onToggleSuspend = {
-                                    if (medication.isSuspended) {
-                                        viewModel.resumeMedication(medication)
-                                    } else {
-                                        viewModel.suspendMedication(medication)
-                                    }
-                                }
-                            )
+                            ActiveMedicationCard(medication, inGroupId = null)
                         }
                     }
                 }
@@ -451,7 +543,15 @@ fun MedicationItem(
     onDelete: () -> Unit,
     onToggleSuspend: () -> Unit,
     onEndTreatment: () -> Unit,
-    onStockClick: () -> Unit = {}
+    onStockClick: () -> Unit = {},
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
+    onToggleSelection: () -> Unit = {},
+    pausedGroupNames: List<String> = emptyList(),
+    plannedResumeMillis: Long? = null,
+    pauses: List<com.gokcank.curalis.domain.model.MedicationPause> = emptyList(),
+    groupNamesText: String = "",
+    onRemoveFromGroup: (() -> Unit)? = null
 ) {
     // MedicationForm/MealInstruction display names are stored per-enum in both languages
     // (displayNameTr/displayNameEn) rather than as string resources — pick the right one here.
@@ -460,13 +560,18 @@ fun MedicationItem(
     // düzenleme düğmesi karta dokununca açılır.
     var expanded by rememberSaveable(medication.id) { mutableStateOf(false) }
     val toggleLabel = stringResource(if (expanded) R.string.hide_details else R.string.show_details)
+    val selectLabel = stringResource(if (selected) R.string.selection_unselect else R.string.selection_select)
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)) else Modifier)
+            .semantics { this.selected = selected }
             .combinedClickable(
-                onClickLabel = toggleLabel,
-                onClick = { expanded = !expanded },
-                onLongClick = onDelete
+                onClickLabel = if (selectionMode) selectLabel else toggleLabel,
+                onClick = { if (selectionMode) onToggleSelection() else expanded = !expanded },
+                // Uzun basınca seçim modu açılır (ADR-015); silme kartın içindeki düğmededir.
+                onLongClickLabel = selectLabel,
+                onLongClick = onToggleSelection
             ),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
@@ -541,9 +646,17 @@ fun MedicationItem(
                 ) {
                     if (medication.isSuspended) {
                         val semantic = LocalCuralisColors.current
+                        val resumeDate = plannedResumeMillis?.let {
+                            java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(it))
+                        }
                         InfoChip(
                             icon = Icons.Default.PauseCircle,
-                            text = stringResource(R.string.suspended_chip_label),
+                            // Neden durduğu: kendi askısı (dönüş tarihiyle) ya da duraklatılan grupları.
+                            text = when {
+                                medication.manuallySuspended && resumeDate != null -> stringResource(R.string.suspended_until_chip, resumeDate)
+                                medication.manuallySuspended -> stringResource(R.string.suspended_chip_label)
+                                else -> stringResource(R.string.paused_by_groups_chip, pausedGroupNames.joinToString(", "))
+                            },
                             containerColor = semantic.warningContainer,
                             contentColor = semantic.onWarningContainer
                         )
@@ -644,15 +757,27 @@ fun MedicationItem(
                                 }
                             }
                         }
+                        if (groupNamesText.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                stringResource(R.string.treatment_group_member_of, groupNamesText),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        PauseHistory(pauses)
                         // Düzenleme, askıya alma ve silme sık kullanılmadığı için burada durur;
                         // kapalı kart böylece tek satıra sığar.
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             CardActionButton(Icons.Default.Edit, stringResource(R.string.edit_short), onClick)
                             CardActionButton(
-                                icon = if (medication.isSuspended) Icons.Default.PlayCircle else Icons.Default.PauseCircle,
-                                label = if (medication.isSuspended) stringResource(R.string.resume_content_desc) else stringResource(R.string.suspend_content_desc),
+                                icon = if (medication.manuallySuspended) Icons.Default.PlayCircle else Icons.Default.PauseCircle,
+                                label = if (medication.manuallySuspended) stringResource(R.string.resume_content_desc) else stringResource(R.string.suspend_content_desc),
                                 onClick = onToggleSuspend
                             )
+                            onRemoveFromGroup?.let {
+                                CardActionButton(Icons.Default.FolderOff, stringResource(R.string.treatment_group_remove_member), it)
+                            }
                             CardActionButton(Icons.Default.Flag, stringResource(R.string.end_treatment_action), onEndTreatment)
                             CardActionButton(Icons.Default.Delete, stringResource(R.string.delete), onDelete)
                         }

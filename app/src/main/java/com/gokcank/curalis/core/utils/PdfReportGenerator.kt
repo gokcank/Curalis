@@ -70,7 +70,8 @@ class PdfReportGenerator @Inject constructor(
     private val medicationRepository: MedicationRepository,
     private val vitalRepository: VitalRepository,
     private val getRemindersBetweenDatesUseCase: GetRemindersBetweenDatesUseCase,
-    private val notificationPreferences: NotificationPreferences
+    private val notificationPreferences: NotificationPreferences,
+    private val pauseRepository: com.gokcank.curalis.domain.repository.MedicationPauseRepository
 ) {
 
     /**
@@ -93,6 +94,7 @@ class PdfReportGenerator @Inject constructor(
     ): ReportResult = withContext(Dispatchers.IO) {
         val medicationsDeferred = async { medicationRepository.getAllMedications().firstOrNull() ?: emptyList() }
         val vitalsDeferred = async { vitalRepository.getAllVitals().firstOrNull() ?: emptyList() }
+        val pausesDeferred = async { pauseRepository.getAllPauses().firstOrNull() ?: emptyList() }
 
         val rangeRemindersDeferred = async {
             getRemindersBetweenDatesUseCase(startMillis, endMillis).firstOrNull() ?: emptyList()
@@ -115,8 +117,15 @@ class PdfReportGenerator @Inject constructor(
             if (summary.total > 0) med.name to summary else null
         }
 
+        // Rapor aralığıyla kesişen ara dönemleri (ADR-015): doktor ilacın ne zaman kullanılmadığını görür.
+        val pausesInRange = pausesDeferred.await()
+            .filter { it.startMillis <= endMillis && (it.endMillis ?: Long.MAX_VALUE) >= startMillis }
+            .sortedBy { it.startMillis }
+            .groupBy { it.medicationId }
+
         val file = generateHealthReportPdf(
             medications = medications,
+            pausesByMedication = pausesInRange,
             vitals = if (includeVitals) vitals else emptyList(),
             overall = overall,
             medicationSummaries = medicationSummaries,
@@ -160,6 +169,7 @@ class PdfReportGenerator @Inject constructor(
 
     fun generateHealthReportPdf(
         medications: List<Medication>,
+        pausesByMedication: Map<String, List<com.gokcank.curalis.domain.model.MedicationPause>> = emptyMap(),
         vitals: List<Vital> = emptyList(),
         overall: DoseAdherence.Summary? = null,
         /** İlaç adı ve o ilacın rapor aralığındaki doz özeti. */
@@ -384,6 +394,22 @@ class PdfReportGenerator @Inject constructor(
                     }
                     canvas.drawText(stockText, 470f, y, bodyPaint)
                     y += 18f
+                    pausesByMedication[med.id].orEmpty().take(3).forEach { pause ->
+                        ensureSpace(14f)
+                        val pauseDateFormat = SimpleDateFormat(res.getString(R.string.pdf_date_short_pattern), locale)
+                        val reason = res.getString(
+                            when (pause.reason) {
+                                com.gokcank.curalis.domain.model.PauseReason.SUSPENDED -> R.string.pause_reason_suspended
+                                com.gokcank.curalis.domain.model.PauseReason.GROUP -> R.string.pause_reason_group
+                                com.gokcank.curalis.domain.model.PauseReason.ARCHIVED -> R.string.pause_reason_archived
+                            }
+                        )
+                        val start = pauseDateFormat.format(Date(pause.startMillis))
+                        val line = pause.endMillis?.let { res.getString(R.string.pdf_pause_line, start, pauseDateFormat.format(Date(it)), reason) }
+                            ?: res.getString(R.string.pdf_pause_line_open, start, reason)
+                        canvas.drawText(line, 52f, y, bodyPaint)
+                        y += 14f
+                    }
                 }
             }
 

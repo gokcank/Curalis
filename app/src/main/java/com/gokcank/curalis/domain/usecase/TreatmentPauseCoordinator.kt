@@ -124,6 +124,11 @@ class TreatmentPauseCoordinator @Inject constructor(
         reconcileAll(members, now)
     }
 
+    /** Arşivden çıkan ya da başka yoldan değişen ilaçların durumunu gruplarıyla yeniden hesaplar. */
+    suspend fun refresh(medicationIds: Collection<String>, now: Long) = mutex.withLock {
+        reconcileAll(medicationIds, now)
+    }
+
     // --- Otomatik dönüş ---
 
     /** Sonraki planlanmış dönüş anı (alarm için); yoksa null. */

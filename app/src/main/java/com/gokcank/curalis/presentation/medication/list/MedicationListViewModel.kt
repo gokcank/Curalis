@@ -14,16 +14,20 @@ import com.gokcank.curalis.domain.usecase.DeleteMedicationUseCase
 import com.gokcank.curalis.domain.usecase.GenerateUpcomingRemindersUseCase
 import com.gokcank.curalis.domain.usecase.GetMedicationsUseCase
 import com.gokcank.curalis.domain.usecase.GetRemindersForMedicationUseCase
-import com.gokcank.curalis.domain.usecase.ResumeMedicationUseCase
 import com.gokcank.curalis.domain.usecase.ScheduleReminderUseCase
 import com.gokcank.curalis.domain.usecase.SearchMedicationsUseCase
-import com.gokcank.curalis.domain.usecase.SuspendMedicationUseCase
 import com.gokcank.curalis.domain.usecase.UnarchiveMedicationUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.SharingStarted
+import com.gokcank.curalis.domain.usecase.TreatmentPauseCoordinator
+import com.gokcank.curalis.domain.model.MedicationPause
+import com.gokcank.curalis.domain.model.TreatmentGroup
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,8 +47,10 @@ class MedicationListViewModel @Inject constructor(
     private val deleteMedicationUseCase: DeleteMedicationUseCase,
     private val archiveMedicationUseCase: ArchiveMedicationUseCase,
     private val unarchiveMedicationUseCase: UnarchiveMedicationUseCase,
-    private val suspendMedicationUseCase: SuspendMedicationUseCase,
-    private val resumeMedicationUseCase: ResumeMedicationUseCase,
+    private val pauseCoordinator: com.gokcank.curalis.domain.usecase.TreatmentPauseCoordinator,
+    private val autoResume: com.gokcank.curalis.core.notification.AutoResume,
+    groupRepository: com.gokcank.curalis.domain.repository.TreatmentGroupRepository,
+    pauseRepository: com.gokcank.curalis.domain.repository.MedicationPauseRepository,
     private val generateUpcomingRemindersUseCase: GenerateUpcomingRemindersUseCase,
     private val scheduleReminderUseCase: ScheduleReminderUseCase,
     private val getRemindersForMedicationUseCase: GetRemindersForMedicationUseCase,
@@ -68,6 +74,93 @@ class MedicationListViewModel @Inject constructor(
     val errorFlow = _errorFlow.asSharedFlow()
 
     private var getMedicationsJob: Job? = null
+
+    // --- Tedavi grupları ve aralar (ADR-015) ---
+
+    val groups: StateFlow<List<TreatmentGroup>> = groupRepository.getGroups()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** İlaç kimliği → içinde olduğu grupların kimlikleri. */
+    val membership: StateFlow<Map<String, List<String>>> = groupRepository.getMembers()
+        .map { members -> members.groupBy({ it.medicationId }, { it.groupId }) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** İlaç kimliği → ara dönemleri, en yenisi başta. */
+    val pausesByMedication: StateFlow<Map<String, List<MedicationPause>>> = pauseRepository.getAllPauses()
+        .map { all -> all.sortedByDescending { it.startMillis }.groupBy { it.medicationId } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    private val _selection = MutableStateFlow<Set<String>>(emptySet())
+
+    /** Uzun basınca açılan seçim modunda seçilen ilaçlar; boşsa seçim modu kapalı. */
+    val selection: StateFlow<Set<String>> = _selection.asStateFlow()
+
+    fun toggleSelection(medicationId: String) {
+        _selection.value = _selection.value.let { if (medicationId in it) it - medicationId else it + medicationId }
+    }
+
+    fun clearSelection() {
+        _selection.value = emptySet()
+    }
+
+    /** Devam ederken "takvime göre / kaldığı yerden" sorusu gerekiyor mu (ADR-015). */
+    fun needsShiftQuestion(medicationIds: Collection<String>): Boolean {
+        val all = _activeMedications.value.associateBy { it.id }
+        return medicationIds.any { id -> all[id]?.let(TreatmentPauseCoordinator::isAffectedByShift) == true }
+    }
+
+    fun groupMemberIds(groupId: String): List<String> =
+        membership.value.filterValues { groupId in it }.keys.toList()
+
+    private fun pauseAction(errorRes: Int = R.string.medication_suspend_error, action: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                action()
+                autoResume.reschedule()
+            } catch (e: Exception) {
+                _errorFlow.emit(appContext.getString(errorRes, e.localizedMessage ?: appContext.getString(R.string.unknown_error)))
+            }
+        }
+    }
+
+    private fun shiftChoice(continueWhereStopped: Boolean) =
+        TreatmentPauseCoordinator.ShiftChoice { continueWhereStopped }
+
+    fun pauseMedications(ids: Collection<String>, plannedResumeMillis: Long?, shiftOnAutoResume: Boolean) = pauseAction {
+        pauseCoordinator.pauseMedications(ids, System.currentTimeMillis(), plannedResumeMillis, shiftOnAutoResume)
+        clearSelection()
+    }
+
+    fun resumeMedications(ids: Collection<String>, continueWhereStopped: Boolean) = pauseAction(R.string.medication_resume_error) {
+        pauseCoordinator.resumeMedications(ids, System.currentTimeMillis(), shiftChoice(continueWhereStopped))
+        clearSelection()
+    }
+
+    fun createGroup(name: String, ids: Collection<String>) = pauseAction {
+        pauseCoordinator.createGroup(name, ids, System.currentTimeMillis())
+        clearSelection()
+    }
+
+    fun addToGroup(groupId: String, ids: Collection<String>) = pauseAction {
+        pauseCoordinator.addToGroup(groupId, ids, System.currentTimeMillis())
+        clearSelection()
+    }
+
+    fun removeFromGroup(groupId: String, medicationId: String, continueWhereStopped: Boolean) = pauseAction {
+        pauseCoordinator.removeFromGroup(groupId, medicationId, System.currentTimeMillis(), shiftChoice(continueWhereStopped))
+    }
+
+    fun renameGroup(groupId: String, name: String) = pauseAction { pauseCoordinator.renameGroup(groupId, name) }
+
+    fun deleteGroup(groupId: String) = pauseAction { pauseCoordinator.deleteGroup(groupId, System.currentTimeMillis()) }
+
+    fun pauseGroup(groupId: String, plannedResumeMillis: Long?, shiftOnAutoResume: Boolean) = pauseAction {
+        pauseCoordinator.pauseGroup(groupId, System.currentTimeMillis(), plannedResumeMillis, shiftOnAutoResume)
+    }
+
+    fun resumeGroup(groupId: String, continueWhereStopped: Boolean) = pauseAction(R.string.medication_resume_error) {
+        pauseCoordinator.resumeGroup(groupId, System.currentTimeMillis(), shiftChoice(continueWhereStopped))
+    }
 
     init {
         getMedications()
@@ -125,39 +218,15 @@ class MedicationListViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 unarchiveMedicationUseCase(medication)
-                val restored = medication.copy(isArchived = false)
+                // Grupları hâlâ duraklatılmışsa ilaç arşivden çıkınca da durur (ADR-015).
+                pauseCoordinator.refresh(listOf(medication.id), System.currentTimeMillis())
+                val restored = getMedicationsUseCase().first().find { it.id == medication.id } ?: medication.copy(isArchived = false)
                 if (!restored.isSuspended) {
                     generateUpcomingRemindersUseCase(restored)
                     alarmScheduler.scheduleMedicationAlarms(restored)
                 }
             } catch (e: Exception) {
                 _errorFlow.emit(appContext.getString(R.string.medication_archive_error, e.localizedMessage ?: appContext.getString(R.string.unknown_error)))
-            }
-        }
-    }
-
-    /** İlacı geçici olarak duraklatır — silme/arşivden farklı, listede kalır. */
-    fun suspendMedication(medication: Medication) {
-        viewModelScope.launch {
-            try {
-                cancelAlarmsFor(medication)
-                suspendMedicationUseCase(medication)
-            } catch (e: Exception) {
-                _errorFlow.emit(appContext.getString(R.string.medication_suspend_error, e.localizedMessage ?: appContext.getString(R.string.unknown_error)))
-            }
-        }
-    }
-
-    /** Askıya alınmış bir ilacı devam ettirir; hatırlatıcıları ve alarmı yeniden kurar. */
-    fun resumeMedication(medication: Medication) {
-        viewModelScope.launch {
-            try {
-                resumeMedicationUseCase(medication)
-                val resumed = medication.copy(isSuspended = false)
-                generateUpcomingRemindersUseCase(resumed)
-                alarmScheduler.scheduleMedicationAlarms(resumed)
-            } catch (e: Exception) {
-                _errorFlow.emit(appContext.getString(R.string.medication_resume_error, e.localizedMessage ?: appContext.getString(R.string.unknown_error)))
             }
         }
     }
