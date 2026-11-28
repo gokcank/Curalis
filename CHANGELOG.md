@@ -2,6 +2,23 @@
 
 All notable changes to Curalis are documented in this file.
 
+## [1.10.0] — versionCode 19
+
+Treatment groups (ADR-015).
+
+- **Treatment groups** on the medications screen: create groups, add medications (a medication may be in several
+  groups), pause or resume a whole group from its menu. A medication runs while at least one of its groups runs; its
+  own pause ("Askıya Al") still stops it on its own.
+- **Select several medications** with a long press and pause, resume or add them to a group together. Delete stays
+  in the card.
+- **Automatic resume:** a pause can end on a chosen date; at the start of that day the medication or group resumes
+  and one notification (without medication names) says so. A missed alarm is caught up later.
+- **Continue where it stopped:** when resuming medications taken every X days, on a cyclic schedule or for a set
+  duration, choose "by the calendar" (as before) or "where it stopped" (the schedule and the end move by the pause).
+- **Pause history:** cards say why a medication is paused and list its pauses; the PDF report lists the pauses in
+  the report range.
+- Database version 26 and backup format 4; older backups still restore.
+
 ## [1.9.1] — versionCode 18
 
 - **Paused and archived days stay empty.** After resuming a paused medication ("Askıya Al" → "Devam Et") or

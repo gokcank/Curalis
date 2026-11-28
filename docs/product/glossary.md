@@ -150,6 +150,22 @@ Snoozing never changes the original reminder schedule.
 
 ---
 
+# Pauses and Treatment Groups
+
+## Pause Period
+
+A stored span of time in which a medication was inactive (its own pause, a group pause or the archive). No dose
+inside it is shown. See ADR-014.
+
+---
+
+## Treatment Group
+
+A named set of one user's medications that can be paused and resumed together ("Tedavi grubu"). Not another person
+or profile. A medication may be in several groups and runs while at least one of them runs. See ADR-015.
+
+---
+
 # Inventory
 
 ## Inventory

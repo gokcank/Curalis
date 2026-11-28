@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gokcank/Curalis/releases/latest"><img src="https://img.shields.io/badge/Release-v1.9.1-blue?style=for-the-badge" alt="Latest release" /></a>
+  <a href="https://github.com/gokcank/Curalis/releases/latest"><img src="https://img.shields.io/badge/Release-v1.10.0-blue?style=for-the-badge" alt="Latest release" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Kotlin-B125EA?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
   <img src="https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
@@ -74,6 +74,10 @@ for it once.
   2D code.
 - Form, meal instruction, color and shape icon per medication; treatment duration; archive.
 - Stock tracking: every taken dose lowers the stock, a low-stock warning, "add a box" shortcut, stock history.
+- Treatment groups: pause or resume a set of medications in one step (a medication may be in several groups and
+  runs while one of them runs), or select several medications and pause them together. A pause can end on its own
+  on a chosen date; medications taken every X days or for a set duration can continue where they stopped. Paused
+  days stay empty, and each medication lists its pauses (also in the PDF report).
 
 **Tracking and reports**
 - Daily timeline, home-screen widget, monthly adherence calendar and adherence charts (late doses count half).
