@@ -102,7 +102,10 @@ class GetRemindersBetweenDatesUseCase @Inject constructor(
                             val timeInMillis = triggerCal.timeInMillis
                             val isBeforeTimesTakeEffect = medication.timesEffectiveFrom
                                 ?.let { timeInMillis < it } ?: false
-                            if (timeInMillis in start..end && !isBeforeTimesTakeEffect && !isPaused(medication.id, timeInMillis)) {
+                            // İlacın eklendiği andan önceki dozlar yok hükmündedir: akşam eklenen
+                            // ilacın o sabahki dozu "bekliyor" görünmez. Sayım yine o günden başlar.
+                            val isBeforeAdded = timeInMillis < medication.startDate
+                            if (timeInMillis in start..end && !isBeforeTimesTakeEffect && !isBeforeAdded && !isPaused(medication.id, timeInMillis)) {
                                 val key = "${medication.id}_${timeInMillis}"
                                 if (!dbReminderMap.containsKey(key)) {
                                     virtualReminders.add(

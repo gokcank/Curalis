@@ -78,6 +78,15 @@ Acknowledged
 
 ---
 
+## First Day of a Medication
+
+A medication has no doses before the moment it was added: added at 20:30, that day's 09:00 dose does not exist and
+is shown nowhere (timeline, calendar, home screen, widget, evening summary, PDF report, analytics). Doses after that
+moment and the following days are unchanged, and "every X days" or cyclic counting still starts on that day. Stored
+records (for example from a backup) are kept as they are.
+
+---
+
 ## Paused and Archived Medications
 
 Pausing a medication ("Askıya Al") or archiving it ("Sadece İlacı Sil", "Tedaviyi Bitir") removes its upcoming

@@ -189,6 +189,62 @@ class GetRemindersBetweenDatesUseCaseTest {
     }
 
     @Test
+    fun `doses before the moment the medication was added do not exist`() = runBlocking {
+        val medication = Medication(
+            name = "Öğleden sonra eklenen ilaç",
+            frequencyType = FrequencyType.DAILY,
+            times = listOf(MedicationTime(hour = 9, minute = 0), MedicationTime(hour = 21, minute = 0)),
+            startDate = at(2, 14)
+        )
+        val useCase = GetRemindersBetweenDatesUseCase(
+            FakeReminderRepository(emptyList()),
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
+        )
+
+        val result = useCase(dayStart(2), dayEnd(3)).first().map { it.timeInMillis }
+        assertEquals(listOf(at(2, 21), at(3, 9), at(3, 21)), result.sorted())
+    }
+
+    @Test
+    fun `every-x-days counting still starts on the day the medication was added`() = runBlocking {
+        val medication = Medication(
+            name = "İki günde bir",
+            frequencyType = FrequencyType.INTERVAL,
+            intervalDays = 2,
+            times = listOf(MedicationTime(hour = 21, minute = 0)),
+            startDate = at(0, 14)
+        )
+        val useCase = GetRemindersBetweenDatesUseCase(
+            FakeReminderRepository(emptyList()),
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
+        )
+
+        val result = useCase(dayStart(0), dayEnd(4)).first().map { it.timeInMillis }
+        assertEquals(listOf(at(0, 21), at(2, 21), at(4, 21)), result.sorted())
+    }
+
+    @Test
+    fun `a stored dose before the medication was added is still shown`() = runBlocking {
+        val medication = Medication(
+            name = "Geri yüklenen ilaç",
+            frequencyType = FrequencyType.DAILY,
+            times = listOf(MedicationTime(hour = 9, minute = 0)),
+            startDate = at(0, 14)
+        )
+        val stored = Reminder(medicationId = medication.id, timeInMillis = at(0, 9), state = ReminderState.TAKEN)
+        val useCase = GetRemindersBetweenDatesUseCase(
+            FakeReminderRepository(listOf(stored)),
+            FakeMedicationRepository(listOf(medication)),
+            FakeMedicationPauseRepository()
+        )
+
+        val result = useCase(dayStart(0), dayEnd(0)).first()
+        assertEquals(listOf(ReminderState.TAKEN), result.map { it.state })
+    }
+
+    @Test
     fun `no virtual reminder for the new time before it takes effect`() = runBlocking {
         val medication = Medication(
             name = "Tansiyon ilacı",
