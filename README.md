@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gokcank/Curalis/releases/latest"><img src="https://img.shields.io/badge/Release-v1.10.0-blue?style=for-the-badge" alt="Latest release" /></a>
+  <a href="https://github.com/gokcank/Curalis/releases/latest"><img src="https://img.shields.io/badge/Release-v1.10.1-blue?style=for-the-badge" alt="Latest release" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Kotlin-B125EA?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
   <img src="https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
@@ -68,7 +68,7 @@ for it once.
   screen, and a notice for doses missed while the phone was off.
 
 **Medications**
-- Built-in offline dictionary of 22,126 medications from the Turkish Medicines and Medical Devices Agency (TİTCK);
+- Built-in offline dictionary of 22,259 medications from the Turkish Medicines and Medical Devices Agency (TİTCK);
   search by name or active ingredient, Turkish characters in any case.
 - Fill a medication by scanning the barcode or the 2D DataMatrix code on its box; the expiry date is read from the
   2D code.

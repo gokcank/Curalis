@@ -19,8 +19,8 @@ abstract class MedicationDictionaryDatabase : RoomDatabase() {
     abstract val drugDao: DrugDao
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
         const val DATABASE_NAME = "medications.db"
-        const val DATABASE_DATE = "09.10.2026"
+        const val DATABASE_DATE = "27.11.2026"
     }
 }

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gokcank/Curalis/releases/latest"><img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.10.0-blue?style=for-the-badge" alt="Son sürüm" /></a>
+  <a href="https://github.com/gokcank/Curalis/releases/latest"><img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.10.1-blue?style=for-the-badge" alt="Son sürüm" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Kotlin-B125EA?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
   <img src="https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
@@ -69,7 +69,7 @@ telefonda bir kez sorulur.
   telefon kapalıyken kaçan dozlar için bildirim.
 
 **İlaçlar**
-- Türkiye İlaç ve Tıbbi Cihaz Kurumu (TİTCK) listesinden 22.126 ilaçlık yerleşik, çevrimdışı sözlük; ada ya da
+- Türkiye İlaç ve Tıbbi Cihaz Kurumu (TİTCK) listesinden 22.259 ilaçlık yerleşik, çevrimdışı sözlük; ada ya da
   etken maddeye göre arama, Türkçe harflerde büyük-küçük harf farkı olmadan.
 - Kutudaki barkodu ya da karekodu okutarak ilaç ekleme; son kullanma tarihi karekoddan okunur.
 - Her ilaç için form, yemek talimatı, renk ve şekil simgesi; tedavi süresi; arşiv.

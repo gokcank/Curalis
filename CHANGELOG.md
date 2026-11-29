@@ -2,6 +2,12 @@
 
 All notable changes to Curalis are documented in this file.
 
+## [1.10.1] — versionCode 20
+
+- Medication dictionary updated to the TİTCK list of 27.11.2026 (dictionary version 4, 22,259 products; was
+  09.10.2026 with 22,126): 171 new barcodes, 38 removed, names or active ingredients corrected for about 100
+  products. Installed apps get the new list on update; the user's medications, doses and backups are not touched.
+
 ## [1.10.0] — versionCode 19
 
 Treatment groups (ADR-015).
