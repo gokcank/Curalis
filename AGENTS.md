@@ -64,8 +64,9 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
 
 ## Status (as of 2026-11-29)
 - Project status: **active** (set 2026-11-18; source of truth: the brain page).
-- Latest release **1.10.1 (versionCode 20)**, 2026-11-29: TİTCK dictionary of 27.11.2026 (dictionary version 4,
-  22,259 products). 1.10.0: treatment groups (ADR-015). Room DB version 26, backup format 4.
+- Latest version **1.10.2 (versionCode 21)**, 2026-11-29: unanswered past doses are settled on app start/restart/update;
+  no doses before a medication was added. 1.10.1: TİTCK dictionary of 27.11.2026 (dictionary version 4, 22,259
+  products). 1.10.0: treatment groups (ADR-015). Room DB version 26, backup format 4.
 - Revision plan (22 steps) and data-safety plan (ADR-011: automatic folder/Drive backup, DB rescue copy, PIN
   recovery, startup alarm repair) are done.
 - License: **all rights reserved** (ADR-012); README in English and Turkish, screenshots in `docs/screenshots/`.
@@ -75,15 +76,6 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
   break on a font-copy error. Verify with `./gradlew test` (debug + release), not only `testDebugUnitTest`.
 
 ## Open items
-- Unanswered past doses can stay "Bekliyor"/"Yanıt bekleniyor" for days and never become Missed (seen 2026-11-29 on
-  the emulator after force-stops + clock jumps): MISSED is set only by the missed-check alarm and on reboot/update;
-  app start re-arms reminders but not the checks (docs: force-stop marks nothing missed). Analytics count only
-  resolved doses, so such doses vanish from "alınmadı" and adherence looks better. Check on a phone first (leave a
-  dose unanswered, no clock jumps), then plan a fix. Decided (user, 2026-11-29): on app start re-arm the checks of
-  delivered unanswered doses and mark expired ones Missed (like reboot, without a notification); update the docs.
-- A medication added in the evening shows that day's earlier dose (before it existed) as "Bekliyor" (seen
-  2026-11-29): virtual doses start at midnight of the start day (`GetRemindersBetweenDatesUseCase`). Decided (user,
-  2026-11-29): doses before the moment the medication was added do not exist.
 - The calendar's "Doz Kayıtları" list says "no dose records" for today while the timeline shows today's pending doses
   (cause not checked; also before the pause fix).
 - Privacy policy (`PRIVACY_POLICY.md` and the in-app text) is outdated (no automatic backups); on hold by the user.

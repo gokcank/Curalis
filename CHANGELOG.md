@@ -2,6 +2,16 @@
 
 All notable changes to Curalis are documented in this file.
 
+## [1.10.2] — versionCode 21
+
+- **Unanswered doses no longer stay "waiting" for days.** Android deletes a dose's repeat reminders and its missed
+  check when the app is force-stopped (by the user or the phone's battery management) or the phone restarts. Now, on
+  every app start and after a restart or an update, past unmarked doses are settled by the reminder window from the
+  notification settings: missed without a notification when it is over, otherwise the remaining repeats continue.
+  Adherence now counts these doses.
+- **No doses before a medication was added.** A medication added in the evening no longer shows that morning's dose
+  as pending; every-x-days counting still starts that day.
+
 ## [1.10.1] — versionCode 20
 
 - Medication dictionary updated to the TİTCK list of 27.11.2026 (dictionary version 4, 22,259 products; was
