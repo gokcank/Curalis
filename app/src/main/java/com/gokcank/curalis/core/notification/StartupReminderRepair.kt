@@ -13,14 +13,18 @@ import javax.inject.Singleton
  * telefonun yeniden başlaması ile geri geliyordu; arada gelen dozlar hatırlatılmıyordu.
  * Zorla durdurma süreci de öldürdüğü için bir sonraki açılış her zaman yeni bir süreçtir.
  *
- * Telefon açılışından farklı olarak saati geçmiş dozlar burada "kaçırıldı" yapılmaz ve
- * "telefon kapalıyken kaçırıldı" bildirimi gösterilmez: telefon kapanmamıştır.
+ * Zorla durdurma, yanıt bekleyen dozların tekrar hatırlatma ve "kaçırıldı" kontrollerini de
+ * siler. Bu yüzden saati geçmiş yanıtsız dozlar kendi hatırlatma süresine göre sonuçlandırılır
+ * (bkz. [UnansweredDoseRepair]): süresi dolan "kaçırıldı" olur, dolmayanın kontrolü yeniden
+ * kurulur. Telefon açılışından farklı olarak "telefon kapalıyken kaçırıldı" bildirimi
+ * gösterilmez: telefon kapanmamıştır.
  */
 @Singleton
 class StartupReminderRepair @Inject constructor(
     private val reminderRescheduler: ReminderRescheduler,
     private val alarmScheduler: AlarmScheduler,
-    private val autoResume: AutoResume
+    private val autoResume: AutoResume,
+    private val unansweredDoseRepair: UnansweredDoseRepair
 ) {
     private val done = AtomicBoolean(false)
 
@@ -29,6 +33,7 @@ class StartupReminderRepair @Inject constructor(
         try {
             // Kaçırılmış otomatik dönüşler önce yakalanır (ADR-015); dönüş alarmı da yeniden kurulur.
             autoResume.run()
+            unansweredDoseRepair.run()
             reminderRescheduler.scheduleAll()
             alarmScheduler.scheduleMorningReminder()
             alarmScheduler.scheduleEveningSummary()

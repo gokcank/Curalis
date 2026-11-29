@@ -40,6 +40,9 @@ class BootReceiver : BroadcastReceiver() {
     lateinit var generateUpcomingRemindersUseCase: GenerateUpcomingRemindersUseCase
 
     @Inject
+    lateinit var unansweredDoseRepair: UnansweredDoseRepair
+
+    @Inject
     lateinit var notificationHelper: NotificationHelper
 
     @Inject
@@ -78,6 +81,10 @@ class BootReceiver : BroadcastReceiver() {
                         generateUpcomingRemindersUseCase(medication)
                         alarmScheduler.scheduleMedicationAlarms(medication)
                     }
+
+                    // Hatırlatılmış ama yanıtsız kalan dozların tekrar hatırlatma ve kontrol alarmları da
+                    // silinmiştir: süresi dolanlar bildirimsiz "kaçırıldı" olur, dolmayanlarınki yeniden kurulur.
+                    unansweredDoseRepair.run(now)
 
                     // Yalnızca telefon gerçekten yeniden açıldığında: uygulama güncellemesinde
                     // (MY_PACKAGE_REPLACED) telefon kapanmamıştır.

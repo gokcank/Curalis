@@ -191,6 +191,14 @@ Before that, an unanswered reminder is shown again. In the notification settings
 
 The repeats read differently from the first reminder: a repeat says the dose is not marked yet, and the last one says that, if it stays unmarked, the dose will count as missed. They follow the lock-screen privacy level like the first reminder.
 
+The repeats and the final check run on alarms, which Android deletes when the app is force-stopped (by the user or by
+the phone's battery management) and when the phone restarts. So each time the app process starts, and after a
+restart or an app update, every past dose of an active medication that is still unmarked (never reminded, or reminded
+but unanswered) is settled by the same window, counted from its dose time (or its rescheduled time): if the window is
+over, the dose becomes **Missed** without a notification; otherwise the remaining repeats continue where they left
+off. Doses inside a pause period or after the end of the treatment are left alone. A dose never stays "waiting" for
+days, so adherence counts it.
+
 ## Evening Summary
 
 An optional evening summary (off by default, time chosen by the user, 21:00 unless changed) posts one notification if any of today's doses are still unmarked at that time: missed, rung but unanswered, or never delivered. Taken, skipped and snoozed doses do not count; doses scheduled after the summary time do not count yet. Placebo days, as-needed medications and suspended or archived medications are left out. If every dose is marked, nothing is posted.
@@ -288,8 +296,9 @@ A restart clears every alarm, so a dose whose time passed while the device was o
 
 Android also clears every alarm when the user force-stops the app from the phone's settings, and opening the app again
 does not bring them back by itself. So each time the app process starts, the reminder alarms (medications,
-appointments, measurements, morning reminder, evening summary) are scheduled again once. Unlike a restart, this marks
-nothing as missed and posts no notification: the phone was not off.
+appointments, measurements, morning reminder, evening summary) are scheduled again once, and unmarked past doses are
+settled as described in "Missed Reminders" (missed when their reminder window is over, otherwise their repeats are set
+again). Unlike a restart, no "missed while the phone was off" notification is posted: the phone was not off.
 
 ---
 

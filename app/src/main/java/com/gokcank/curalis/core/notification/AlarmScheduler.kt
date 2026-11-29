@@ -231,6 +231,21 @@ class AlarmScheduler @Inject constructor(
         medicationName: String,
         delayMinutes: Int,
         attempt: Int
+    ) = scheduleMissedDoseCheckAt(
+        reminderId = reminderId,
+        medicationId = medicationId,
+        medicationName = medicationName,
+        triggerAtMillis = System.currentTimeMillis() + (delayMinutes * 60 * 1000L),
+        attempt = attempt
+    )
+
+    /** [scheduleMissedDoseCheck] gibi, ama kontrol belirli bir anda gelir (bkz. [UnansweredDoseRepair]). */
+    fun scheduleMissedDoseCheckAt(
+        reminderId: String,
+        medicationId: String,
+        medicationName: String,
+        triggerAtMillis: Long,
+        attempt: Int
     ) {
         val intent = Intent(context, MissedDoseCheckReceiver::class.java).apply {
             putExtra(EXTRA_REMINDER_ID, reminderId)
@@ -247,7 +262,6 @@ class AlarmScheduler @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val triggerAtMillis = System.currentTimeMillis() + (delayMinutes * 60 * 1000L)
         setExactAlarm(triggerAtMillis, pendingIntent)
     }
 
