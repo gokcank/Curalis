@@ -79,6 +79,13 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
   (checked 2026-11-29, weekly at https://www.titck.gov.tr/dinamikmodul/85). Next time, as a careful update: rebuild
   with `tools/build_titck_dictionary.py`, dictionary version 4 + `DATABASE_DATE`, full tests, upgrade check on the
   emulator (old → new install keeps user data and gets the new list), then a patch release.
+- Unanswered past doses can stay "Bekliyor"/"Yanıt bekleniyor" for days and never become Missed (seen 2026-11-29 on
+  the emulator after force-stops + clock jumps): MISSED is set only by the missed-check alarm and on reboot/update;
+  app start re-arms reminders but not the checks (docs: force-stop marks nothing missed). Analytics count only
+  resolved doses, so such doses vanish from "alınmadı" and adherence looks better. Check on a phone first (leave a
+  dose unanswered, no clock jumps), then plan a fix (conflicts with "an expired reminder should become Missed").
+- A medication added in the evening shows that day's earlier dose (before it existed) as "Bekliyor" (seen
+  2026-11-29, every-2-days medication started today); cause not checked; the evening summary may count it.
 - The calendar's "Doz Kayıtları" list says "no dose records" for today while the timeline shows today's pending doses
   (cause not checked; also before the pause fix).
 - Privacy policy (`PRIVACY_POLICY.md` and the in-app text) is outdated (no automatic backups); on hold by the user.
