@@ -54,7 +54,7 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
 - **Agreed reminder/adherence behavior** (time changes "from today/tomorrow", late dose = half weight, binding
   treatment duration, single-dose reschedule, taken-time rules): do not change without asking. Adherence math lives
   only in `DoseAdherence`; DST-safe day math only via `FrequencyCalculator.calendarDaysBetween`.
-- **Design identity** (ADR-016, proposed): bottom bar Bugün · İlaçlar · Geçmiş · Sağlık, no home hub; light theme =
+- **Design identity** (ADR-016): bottom bar Bugün · İlaçlar · Geçmiş · Sağlık, no home hub; light theme =
   section gradient fixed to the screen + white bordered cards; section colors as accents only (no full-color tiles),
   add/edit forms accent only, settings/utility screens `colorScheme.primary`; PIN lock screen untouched. Use `core/theme/SectionColors.kt` +
   `rememberSectionThemeMode()`; no per-screen color constants. Allow text wrapping (large fonts).

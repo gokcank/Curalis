@@ -4,7 +4,7 @@
 
 ## Status
 
-Proposed (2026-11-30)
+Accepted (2026-11-30)
 
 Changes the "design identity" rule of the 2026-08-27 design rollout (section colors on list/hub screens). Builds on
 ADR-005 (Material Design 3 as foundation).
