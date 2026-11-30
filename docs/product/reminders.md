@@ -111,9 +111,10 @@ stop, from the day of resuming; days before the pause do not change.
 
 On screen: groups are headings on the medications screen with a menu (pause with an optional resume date, resume,
 rename, delete); a medication is listed under each of its groups, the rest under "Grupsuz ilaçlar". A long press
-starts selection (pause, resume, add to a group); delete stays in the card. The "by the calendar / where it stopped"
-question is asked once for all affected medications. A card says why the medication is paused (own pause with its
-resume date, or which groups) and lists its groups and pauses; the PDF report lists the pauses in the report range.
+starts selection (pause, resume, add to a group); a single medication is paused, resumed, added to or removed from a
+group, and deleted on its own page. The "by the calendar / where it stopped" question is asked once for all affected
+medications. A card says why the medication is paused (own pause with its resume date, or which groups); the
+medication's page also lists its groups and pauses; the PDF report lists the pauses in the report range.
 
 ---
 

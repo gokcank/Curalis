@@ -2,6 +2,10 @@ package com.gokcank.curalis.core.navigation
 
 sealed class Screen(val route: String) {
     data object MedicationList : Screen("medication_list_screen")
+    /** İlaç sayfası (ADR-016): bilgiler, program, stok, gruplar, son dozlar ve işlemler. */
+    data object MedicationDetail : Screen("medication_detail_screen/{medicationId}") {
+        fun passMedicationId(medicationId: String): String = "medication_detail_screen/$medicationId"
+    }
     data object AddEditMedication : Screen("add_edit_medication_screen?medicationId={medicationId}") {
         fun passMedicationId(medicationId: String?): String {
             return "add_edit_medication_screen?medicationId=$medicationId"

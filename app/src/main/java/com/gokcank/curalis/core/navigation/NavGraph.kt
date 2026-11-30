@@ -148,8 +148,22 @@ fun NavGraph(
                         onNavigateToAddEdit = { medicationId ->
                             navController.navigate(Screen.AddEditMedication.passMedicationId(medicationId))
                         },
+                        onOpenMedication = { medicationId ->
+                            navController.navigate(Screen.MedicationDetail.passMedicationId(medicationId))
+                        },
                         onNavigateToStockHistory = { navController.navigate(Screen.StockHistoryList.route) },
                         onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
+                    )
+                }
+                composable(
+                    route = Screen.MedicationDetail.route,
+                    arguments = listOf(navArgument("medicationId") { type = NavType.StringType })
+                ) {
+                    com.gokcank.curalis.presentation.medication.detail.MedicationDetailScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        onEdit = { medicationId ->
+                            navController.navigate(Screen.AddEditMedication.passMedicationId(medicationId))
+                        }
                     )
                 }
                 composable(route = Screen.StockHistoryList.route) {

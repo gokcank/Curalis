@@ -68,8 +68,9 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
 - Latest version **1.10.2 (versionCode 21)**, 2026-11-29: unanswered past doses are settled on app start/restart/update;
   no doses before a medication was added. 1.10.1: TİTCK dictionary of 27.11.2026 (dictionary version 4, 22,259
   products). 1.10.0: treatment groups (ADR-015). Room DB version 26, backup format 4.
-- Redesign per ADR-016 in progress: steps 1–3 of 9 done (docs, light gradient theme with white bordered cards);
-  next: bottom-bar skeleton (Today tab, home hub items moved). Designs: Google Stitch project "Curalis tasarım".
+- Redesign per ADR-016 in progress: steps 1–6 of 9 done (docs, light gradient theme, bottom bar, Today screen,
+  simplified medication list + medication page); next: History (calendar and statistics in one screen).
+  Designs: Google Stitch project "Curalis tasarım".
 - Revision plan (22 steps) and data-safety plan (ADR-011: automatic folder/Drive backup, DB rescue copy, PIN
   recovery, startup alarm repair) are done.
 - License: **all rights reserved** (ADR-012); README in English and Turkish, screenshots in `docs/screenshots/`.

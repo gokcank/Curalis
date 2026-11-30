@@ -615,9 +615,7 @@
     <string name="suspended_chip_label">Askıya Alındı</string>
     <string name="treatment_days_remaining_chip">Tedavi: %1$d gün kaldı</string>
     <string name="treatment_ended_chip">Tedavi süresi doldu</string>
-    <string name="verified_source_chip">Doğrulanmış</string>
     <string name="verified_source_desc">Doğrulanmış kaynak</string>
-    <string name="manually_entered_chip">Elle</string>
     <string name="manually_entered_desc">Elle girildi</string>
     <string name="freq_every_day_chip">Her Gün</string>
     <string name="freq_specific_days_chip">Belirli Günler</string>
@@ -625,7 +623,6 @@
     <string name="freq_cyclic_chip">%1$d/%2$d Döngü</string>
     <string name="freq_as_needed_chip">İhtiyaç Halinde</string>
     <string name="stock_low_chip">Stok azalıyor: %1$d</string>
-    <string name="stock_remaining_chip">Kalan: %1$d</string>
     <string name="take_now_content_desc">Şimdi Al</string>
     <string name="resume_content_desc">Devam Et</string>
     <string name="suspend_content_desc">Askıya Al</string>
@@ -702,7 +699,6 @@
     <string name="treatment_group_menu">%1$s grubunun seçenekleri</string>
     <string name="treatment_group_ungrouped">Grupsuz ilaçlar</string>
     <string name="treatment_group_empty">Bu grupta ilaç yok. İlaca uzun basıp \"Gruba ekle\" ile ekleyin.</string>
-    <string name="treatment_group_member_of">Gruplar: %1$s</string>
     <string name="treatment_group_remove_member">Gruptan çıkar</string>
     <string name="selection_close">Seçimi kapat</string>
     <string name="selection_select">Seç</string>
@@ -1002,6 +998,22 @@
     <string name="tab_medications">İlaçlar</string>
     <string name="tab_history">Geçmiş</string>
     <string name="tab_health">Sağlık</string>
+    <!-- İlaç sayfası (ADR-016) -->
+    <string name="medication_detail_title">İlaç</string>
+    <string name="medication_open_detail">İlaç sayfasını aç</string>
+    <string name="medication_detail_schedule">Program</string>
+    <string name="medication_detail_times">Saatler: %1$s</string>
+    <string name="medication_detail_start">Başlangıç: %1$s</string>
+    <string name="medication_detail_expiry">Son kullanma: %1$s</string>
+    <string name="medication_detail_stock">Stok</string>
+    <string name="medication_detail_groups">Gruplar</string>
+    <string name="medication_detail_no_groups">Hiçbir grupta değil.</string>
+    <string name="medication_detail_recent_doses">Son dozlar</string>
+    <string name="medication_detail_no_doses">Henüz doz yok.</string>
+    <string name="medication_action_pause_desc">Hatırlatmalarını bir süre durdurur</string>
+    <string name="medication_action_resume_desc">Hatırlatmaları yeniden başlar</string>
+    <string name="medication_action_end_desc">Arşive taşır, geçmişi korunur</string>
+    <string name="medication_action_delete_desc">Arşivle ya da geçmişiyle birlikte sil</string>
     <string name="today_streak">%1$d günlük seri</string>
     <string name="today_adherence_30_days">Son 30 gün: %%%1$d</string>
     <string name="health_vitals_desc">Tansiyon, şeker, nabız ve diğer ölçümler</string>

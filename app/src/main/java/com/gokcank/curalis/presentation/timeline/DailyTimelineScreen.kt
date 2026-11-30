@@ -75,7 +75,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.toColorInt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.gokcank.curalis.R
 import com.gokcank.curalis.core.theme.SectionAccentAppointments
@@ -83,15 +82,14 @@ import com.gokcank.curalis.core.theme.SectionAccentMedications
 import com.gokcank.curalis.core.theme.contentCardBorder
 import com.gokcank.curalis.core.theme.contentCardColors
 import com.gokcank.curalis.domain.model.Appointment
-import com.gokcank.curalis.domain.model.MedicationForm
 import com.gokcank.curalis.domain.model.Reminder
 import com.gokcank.curalis.domain.model.ReminderState
 import com.gokcank.curalis.presentation.components.DoseTakenTimeDialog
 import com.gokcank.curalis.presentation.components.EmptyState
+import com.gokcank.curalis.presentation.components.MedicationBadge
 import com.gokcank.curalis.presentation.components.ReminderStateBadge
 import com.gokcank.curalis.presentation.components.RescheduleDoseDialog
 import com.gokcank.curalis.presentation.components.SkipReasonDialog
-import com.gokcank.curalis.presentation.components.shapeIcon
 import com.gokcank.curalis.presentation.today.RefreshTodayStatusOnResume
 import com.gokcank.curalis.presentation.today.ReminderHealthBanner
 import com.gokcank.curalis.presentation.today.TimeZoneChangeDialog
@@ -434,7 +432,7 @@ private fun NextDoseCard(
                 .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            MedicationBadge(item = item, size = 44)
+            MedicationBadge(medication = item.medication, size = 44)
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -503,27 +501,6 @@ private fun TodayAppointmentRow(appointment: Appointment, onClick: () -> Unit) {
     }
 }
 
-/** İlacın kendi rengi ve şekli; rengi okunamayan eski kayıtlar temanın rengini alır. */
-@Composable
-private fun MedicationBadge(item: TimelineItem, size: Int) {
-    val med = item.medication
-    val medColor = med?.colorHex?.let { hex -> runCatching { Color(hex.toColorInt()) }.getOrNull() }
-    Surface(
-        shape = CircleShape,
-        color = medColor ?: MaterialTheme.colorScheme.primaryContainer,
-        modifier = Modifier.size(size.dp)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = med?.shapeIcon() ?: MedicationForm.PILL.shapeIcon(),
-                contentDescription = null,
-                tint = if (medColor != null) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size((size / 2).dp)
-            )
-        }
-    }
-}
-
 /** "Saat 08:00 • 500 mg", alındıysa alınma saati, yeniden planlandıysa yeni zamanı. */
 @Composable
 private fun doseTimeLine(item: TimelineItem): String {
@@ -570,7 +547,7 @@ private fun DoseRow(item: TimelineItem, onClick: () -> Unit, onTakeClick: () -> 
                 .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            MedicationBadge(item = item, size = 40)
+            MedicationBadge(medication = item.medication, size = 40)
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -644,7 +621,7 @@ private fun DoseActionsSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                MedicationBadge(item = item, size = 48)
+                MedicationBadge(medication = item.medication, size = 48)
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

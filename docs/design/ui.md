@@ -99,6 +99,15 @@ Users should be able to:
 - Edit medications
 - Archive medications
 
+The list shows simple cards: the medication's color and shape, its name, its times and frequency, and a status only
+when one needs attention (paused, treatment ended, low stock). Rarely used list actions (share the list, refill
+history, create a treatment group, PDF report) are named items in the top bar's "more" menu. A long press starts
+selection (ADR-015).
+
+Tapping a card opens the medication's own page (ADR-016): its details, schedule, stock with "add a box", groups,
+recent doses and notes, and its actions (edit, pause or resume, remove from a group, end treatment, delete). An
+as-needed medication has "take now" both on its card and on its page.
+
 ---
 
 # Reminder Screen

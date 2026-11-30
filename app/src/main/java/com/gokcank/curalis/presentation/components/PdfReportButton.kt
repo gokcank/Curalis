@@ -26,29 +26,37 @@ import java.io.File
  */
 @Composable
 fun PdfReportButton(medications: List<Medication>) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val pdfReportGenerator = remember {
-        EntryPointAccessors.fromApplication(context.applicationContext, PdfReportGeneratorEntryPoint::class.java)
-            .pdfReportGenerator()
-    }
     var showOptions by remember { mutableStateOf(false) }
-    var previewFile by remember { mutableStateOf<File?>(null) }
-    var summary by remember { mutableStateOf<ReportSummary?>(null) }
-
     IconButton(onClick = { showOptions = true }) {
         Icon(
             imageVector = Icons.Default.Description,
             contentDescription = stringResource(R.string.generate_pdf_report_content_desc)
         )
     }
+    PdfReportFlow(medications = medications, showOptions = showOptions, onOptionsClosed = { showOptions = false })
+}
+
+/**
+ * PDF rapor akışı: [showOptions] açıkken seçenekler penceresi, ardından üretilen raporun önizlemesi.
+ * Düğmesi başka yerde olan ekranlar (ör. üç nokta menüsü) bunu doğrudan kullanır.
+ */
+@Composable
+fun PdfReportFlow(medications: List<Medication>, showOptions: Boolean, onOptionsClosed: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pdfReportGenerator = remember {
+        EntryPointAccessors.fromApplication(context.applicationContext, PdfReportGeneratorEntryPoint::class.java)
+            .pdfReportGenerator()
+    }
+    var previewFile by remember { mutableStateOf<File?>(null) }
+    var summary by remember { mutableStateOf<ReportSummary?>(null) }
 
     if (showOptions) {
         ReportOptionsDialog(
             medications = medications,
-            onDismiss = { showOptions = false },
+            onDismiss = onOptionsClosed,
             onConfirm = { start, end, medicationId, includeAdherence, includeMedList, includeVitals, language ->
-                showOptions = false
+                onOptionsClosed()
                 scope.launch {
                     val result = pdfReportGenerator.generateReport(
                         startMillis = start,

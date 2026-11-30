@@ -613,9 +613,7 @@
     <string name="suspended_chip_label">Suspended</string>
     <string name="treatment_days_remaining_chip">Treatment: %1$d days left</string>
     <string name="treatment_ended_chip">Treatment period ended</string>
-    <string name="verified_source_chip">Verified</string>
     <string name="verified_source_desc">Verified source</string>
-    <string name="manually_entered_chip">Manual</string>
     <string name="manually_entered_desc">Entered manually</string>
     <string name="freq_every_day_chip">Every Day</string>
     <string name="freq_specific_days_chip">Specific Days</string>
@@ -623,7 +621,6 @@
     <string name="freq_cyclic_chip">%1$d/%2$d Cycle</string>
     <string name="freq_as_needed_chip">As Needed</string>
     <string name="stock_low_chip">Stock running low: %1$d</string>
-    <string name="stock_remaining_chip">Remaining: %1$d</string>
     <string name="take_now_content_desc">Take Now</string>
     <string name="resume_content_desc">Resume</string>
     <string name="suspend_content_desc">Suspend</string>
@@ -700,7 +697,6 @@
     <string name="treatment_group_menu">Options for group %1$s</string>
     <string name="treatment_group_ungrouped">Medications without a group</string>
     <string name="treatment_group_empty">No medications in this group. Long-press a medication and use \"Add to group\".</string>
-    <string name="treatment_group_member_of">Groups: %1$s</string>
     <string name="treatment_group_remove_member">Remove from group</string>
     <string name="selection_close">Close selection</string>
     <string name="selection_select">Select</string>
@@ -999,6 +995,22 @@
     <string name="tab_medications">Medications</string>
     <string name="tab_history">History</string>
     <string name="tab_health">Health</string>
+    <!-- İlaç sayfası (ADR-016) -->
+    <string name="medication_detail_title">Medication</string>
+    <string name="medication_open_detail">Open medication page</string>
+    <string name="medication_detail_schedule">Schedule</string>
+    <string name="medication_detail_times">Times: %1$s</string>
+    <string name="medication_detail_start">Started: %1$s</string>
+    <string name="medication_detail_expiry">Expiry date: %1$s</string>
+    <string name="medication_detail_stock">Stock</string>
+    <string name="medication_detail_groups">Groups</string>
+    <string name="medication_detail_no_groups">Not in any group.</string>
+    <string name="medication_detail_recent_doses">Recent doses</string>
+    <string name="medication_detail_no_doses">No doses yet.</string>
+    <string name="medication_action_pause_desc">Stops its reminders for a while</string>
+    <string name="medication_action_resume_desc">Its reminders start again</string>
+    <string name="medication_action_end_desc">Moves it to the archive; its history is kept</string>
+    <string name="medication_action_delete_desc">Archive it, or delete it with its history</string>
     <string name="today_streak">%1$d-day streak</string>
     <string name="today_adherence_30_days">Last 30 days: %1$d%%</string>
     <string name="health_vitals_desc">Blood pressure, sugar, pulse and other readings</string>
