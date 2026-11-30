@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gokcank/Curalis/releases/latest"><img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.10.2-blue?style=for-the-badge" alt="Son sürüm" /></a>
+  <a href="https://github.com/gokcank/Curalis/releases/latest"><img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.11.0-blue?style=for-the-badge" alt="Son sürüm" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Kotlin-B125EA?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
   <img src="https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
@@ -29,13 +29,13 @@ Curalis, GitHub üzerinden APK olarak dağıtılır; Google Play'de yoktur.
 ## Ekran görüntüleri
 
 <p align="center">
-  <img src="docs/screenshots/01-home.webp" width="200" alt="Ana ekran" />
-  <img src="docs/screenshots/02-timeline.webp" width="200" alt="Günlük zaman çizelgesi" />
-  <img src="docs/screenshots/03-medications.webp" width="200" alt="İlaç listesi" />
+  <img src="docs/screenshots/01-today.webp" width="200" alt="Bugün" />
+  <img src="docs/screenshots/02-medications.webp" width="200" alt="İlaçlar" />
+  <img src="docs/screenshots/03-medication.webp" width="200" alt="İlaç sayfası" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/04-edit.webp" width="200" alt="İlaç ekleme ve düzenleme" />
-  <img src="docs/screenshots/05-backup.webp" width="200" alt="Yedekleme ve geri yükleme" />
+  <img src="docs/screenshots/04-history.webp" width="200" alt="Geçmiş" />
+  <img src="docs/screenshots/05-health.webp" width="200" alt="Sağlık" />
   <img src="docs/screenshots/06-alarm.webp" width="200" alt="Tam ekran hatırlatma" />
 </p>
 
@@ -73,14 +73,16 @@ telefonda bir kez sorulur.
   etken maddeye göre arama, Türkçe harflerde büyük-küçük harf farkı olmadan.
 - Kutudaki barkodu ya da karekodu okutarak ilaç ekleme; son kullanma tarihi karekoddan okunur.
 - Her ilaç için form, yemek talimatı, renk ve şekil simgesi; tedavi süresi; arşiv.
+- Her ilacın kendi sayfası: program, stok, gruplar, son dozlar ve işlemler.
 - Stok takibi: Alınan her doz stoğu düşürür; stok azalınca uyarı, "kutu ekle" kısayolu, stok geçmişi.
 - Tedavi grupları: Bir ilaç kümesini tek adımda duraklatma ya da sürdürme (bir ilaç birden çok grupta olabilir ve
   gruplarından biri sürdükçe çalışır); birden fazla ilacı seçip birlikte duraklatma. Ara, seçilen tarihte kendiliğinden
   bitebilir; "X günde bir" ya da süreli ilaçlar kaldığı yerden devam edebilir. Ara günleri boş kalır, her ilacın
-  araları kartında ve PDF raporda görünür.
+  araları kendi sayfasında ve PDF raporda görünür.
 
 **Takip ve raporlar**
-- Günlük zaman çizelgesi, ana ekran widget'ı, aylık uyum takvimi ve uyum grafikleri (geç alınan doz yarım sayılır).
+- Dört sekme: Bugün, İlaçlar, Geçmiş, Sağlık. Bugün günün dozlarını ve sıradakini gösterir; Geçmiş'te aylık uyum
+  takvimi ve istatistikler (geç alınan doz yarım sayılır); ana ekran widget'ı günün dozlarını gösterir.
 - Ölçümler (tansiyon, kan şekeri, kilo, ateş, nabız, oksijen satürasyonu), belirtiler ve günlük notlar.
 - Doktorlar, hatırlatmalı randevular, acil durum kişisi (rehber izni istenmeden kişilerden seçilir).
 - Doktorunuzla paylaşmak için ilaç ve uyum bilgilerini içeren PDF rapor; ilaç listesini metin olarak paylaşma.

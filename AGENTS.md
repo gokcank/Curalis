@@ -63,18 +63,18 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
 - Release notes and store-facing text: **Turkish only** by default.
 - Each release: bump the static version badge in `README.md` and `README.tr.md` (a live GitHub badge does not load).
 
-## Status (as of 2026-11-30)
+## Status (as of 2026-12-01)
 - Project status: **active** (set 2026-11-18; source of truth: the brain page).
-- Latest version **1.10.2 (versionCode 21)**, 2026-11-29: unanswered past doses are settled on app start/restart/update;
-  no doses before a medication was added. 1.10.1: TİTCK dictionary of 27.11.2026 (dictionary version 4, 22,259
-  products). 1.10.0: treatment groups (ADR-015). Room DB version 26, backup format 4.
-- Redesign per ADR-016 in progress: steps 1–8 of 9 done (docs, light gradient theme, bottom bar, Today screen,
-  simplified medication list + medication page, History, Health summary, Settings rows); next: release 1.11.0.
-  Designs: Google Stitch project "Curalis tasarım".
+- Latest version **1.11.0 (versionCode 22)**, 2026-12-01: new layout per ADR-016 (bottom bar Bugün · İlaçlar · Geçmiş ·
+  Sağlık, Today screen, medication page, History with calendar and statistics, Health summary, light gradient theme).
+  1.10.2: unanswered past doses settled on start; 1.10.1: TİTCK dictionary of 27.11.2026; 1.10.0: treatment groups
+  (ADR-015). Room DB version 26, backup format 4.
+- Redesign per ADR-016 done (9 steps). Designs: Google Stitch project "Curalis tasarım". Easy mode and profiles wait
+  for their own plan.
 - Revision plan (22 steps) and data-safety plan (ADR-011: automatic folder/Drive backup, DB rescue copy, PIN
   recovery, startup alarm repair) are done.
 - License: **all rights reserved** (ADR-012); README in English and Turkish, screenshots in `docs/screenshots/`.
-  Bottom nav, add-medication form, easy mode and profiles wait for a separate design session together with the menu topic.
+  The add-medication form, easy mode and profiles wait for a separate design session.
 - Screen-reader rules (toggle rows, silent decorative icons, named choices): `docs/compliance/accessibility.md`.
 - Robolectric tests run on API 34 (`app/src/test/resources/robolectric.properties`): API 36 needs Java 21, API 35/36
   break on a font-copy error. Verify with `./gradlew test` (debug + release), not only `testDebugUnitTest`.

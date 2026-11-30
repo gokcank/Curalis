@@ -2,6 +2,32 @@
 
 All notable changes to Curalis are documented in this file.
 
+## [1.11.0] — versionCode 22
+
+New layout with a bottom bar and a lighter theme (ADR-016). No feature was removed; some moved.
+
+- **Bottom bar with four tabs:** Today, Medications, History, Health. The app opens on Today; each tab remembers
+  where you were. The home hub is gone: the reminder warning and the time-zone notice are on Today, the streak and
+  30-day adherence are in Today's summary, the PDF report is on History, About is in Settings. Settings is the gear
+  icon on every tab.
+- **Today:** the date and a thin week strip instead of the large header; "N of M doses taken" with streak and
+  adherence; a "Next" card with Take and Snooze; doses as compact rows under morning, noon and evening. Tapping a
+  dose opens its actions (take, snooze, skip, reschedule, undo, fix the taken time, "actually took it"). Take all,
+  skip all and snooze all are in the ⋮ menu. Today's appointment shows as a small row. A single dose can now be
+  snoozed from Today, the same way as from the notification.
+- **Medications:** simple cards (color, name, times and frequency, a status only when it needs attention). Tapping a
+  card opens the new **medication page**: details, schedule, stock with "add a box", groups, recent doses, notes and
+  the actions (edit, pause or resume, add to or remove from a group, end treatment, delete). Share the list, refill
+  history, create a group and the PDF report are named items in the ⋮ menu. Long-press selection is unchanged.
+- **History:** calendar and statistics on one screen with a Calendar | Statistics switch; the selected day's doses
+  use the Today rows.
+- **Health:** measurements, symptoms, daily notes, appointments and doctors in one list, with the next appointment
+  and the latest measurement on top.
+- **Settings:** grouped cards; each row opens its screen (no "Manage" buttons); theme is a three-way switch.
+- **Light theme:** a soft gradient fixed to the screen with white bordered cards instead of the grey surfaces. Dark
+  and AMOLED are unchanged. Long names wrap instead of being cut.
+- Data, reminders, backups and the database (version 26) are unchanged.
+
 ## [1.10.2] — versionCode 21
 
 - **Unanswered doses no longer stay "waiting" for days.** Android deletes a dose's repeat reminders and its missed

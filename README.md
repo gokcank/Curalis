@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gokcank/Curalis/releases/latest"><img src="https://img.shields.io/badge/Release-v1.10.2-blue?style=for-the-badge" alt="Latest release" /></a>
+  <a href="https://github.com/gokcank/Curalis/releases/latest"><img src="https://img.shields.io/badge/Release-v1.11.0-blue?style=for-the-badge" alt="Latest release" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Kotlin-B125EA?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
   <img src="https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
@@ -29,13 +29,13 @@ Curalis is distributed as an APK on GitHub; it is not on Google Play.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/01-home.webp" width="200" alt="Home screen" />
-  <img src="docs/screenshots/02-timeline.webp" width="200" alt="Daily timeline" />
-  <img src="docs/screenshots/03-medications.webp" width="200" alt="Medication list" />
+  <img src="docs/screenshots/01-today.webp" width="200" alt="Today" />
+  <img src="docs/screenshots/02-medications.webp" width="200" alt="Medications" />
+  <img src="docs/screenshots/03-medication.webp" width="200" alt="Medication page" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/04-edit.webp" width="200" alt="Add or edit a medication" />
-  <img src="docs/screenshots/05-backup.webp" width="200" alt="Backup and restore" />
+  <img src="docs/screenshots/04-history.webp" width="200" alt="History" />
+  <img src="docs/screenshots/05-health.webp" width="200" alt="Health" />
   <img src="docs/screenshots/06-alarm.webp" width="200" alt="Full-screen reminder" />
 </p>
 
@@ -73,6 +73,7 @@ for it once.
 - Fill a medication by scanning the barcode or the 2D DataMatrix code on its box; the expiry date is read from the
   2D code.
 - Form, meal instruction, color and shape icon per medication; treatment duration; archive.
+- Each medication has its own page: schedule, stock, groups, recent doses and its actions.
 - Stock tracking: every taken dose lowers the stock, a low-stock warning, "add a box" shortcut, stock history.
 - Treatment groups: pause or resume a set of medications in one step (a medication may be in several groups and
   runs while one of them runs), or select several medications and pause them together. A pause can end on its own
@@ -80,7 +81,8 @@ for it once.
   days stay empty, and each medication lists its pauses (also in the PDF report).
 
 **Tracking and reports**
-- Daily timeline, home-screen widget, monthly adherence calendar and adherence charts (late doses count half).
+- Four tabs: Today, Medications, History, Health. Today shows the day's doses and the next one; History holds the
+  monthly adherence calendar and statistics (late doses count half); a home-screen widget shows the day's doses.
 - Measurements (blood pressure, blood glucose, weight, temperature, pulse, oxygen saturation), symptoms and daily notes.
 - Doctors, appointments with reminders, emergency contact (picked from your contacts without contacts permission).
 - PDF report of medications and adherence to share with your doctor; share the medication list as text.
