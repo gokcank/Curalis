@@ -156,11 +156,7 @@ class DailyTimelineViewModel @Inject constructor(
     }
 
     private fun pendingItems(): List<TimelineItem> =
-        groupedTimelineItems.value.values.flatten().filter {
-            it.reminder.state == ReminderState.SCHEDULED ||
-                it.reminder.state == ReminderState.DELIVERED ||
-                it.reminder.state == ReminderState.SNOOZED
-        }
+        groupedTimelineItems.value.values.flatten().filter { it.reminder.state.isPending }
 
     fun takeAllPending() {
         viewModelScope.launch {
@@ -186,20 +182,31 @@ class DailyTimelineViewModel @Inject constructor(
      */
     fun snoozeAllPending() {
         viewModelScope.launch {
-            val snoozeMinutes = notificationPreferences.snoozeMinutes
-            val snoozeTime = System.currentTimeMillis() + (snoozeMinutes * 60 * 1000L)
-            val medsMap = medicationsMap.value
-            pendingItems().forEach { item ->
-                acknowledgeReminderUseCase(item.reminder, ReminderState.SNOOZED)
-                val newReminder = Reminder(
-                    medicationId = item.reminder.medicationId,
-                    timeInMillis = snoozeTime,
-                    state = ReminderState.SCHEDULED
-                )
-                scheduleReminderUseCase(newReminder)
-                val medicationName = medsMap[item.reminder.medicationId]?.name ?: appContext.getString(R.string.generic_medication_label)
-                alarmScheduler.schedule(newReminder, medicationName)
-            }
+            val snoozeTime = System.currentTimeMillis() + (notificationPreferences.snoozeMinutes * 60 * 1000L)
+            pendingItems().forEach { item -> snooze(item.reminder, snoozeTime) }
         }
+    }
+
+    /** Ayardaki erteleme süresi (dakika); doz penceresindeki "Ertele" satırında gösterilir. */
+    val snoozeMinutes: Int get() = notificationPreferences.snoozeMinutes
+
+    /** Tek bir dozu bildirimdeki "Ertele" ile aynı şekilde erteler (bkz. [snoozeAllPending]). */
+    fun snoozeDose(reminder: Reminder) {
+        viewModelScope.launch {
+            snooze(reminder, System.currentTimeMillis() + (notificationPreferences.snoozeMinutes * 60 * 1000L))
+        }
+    }
+
+    private suspend fun snooze(reminder: Reminder, snoozeTime: Long) {
+        acknowledgeReminderUseCase(reminder, ReminderState.SNOOZED)
+        val newReminder = Reminder(
+            medicationId = reminder.medicationId,
+            timeInMillis = snoozeTime,
+            state = ReminderState.SCHEDULED
+        )
+        scheduleReminderUseCase(newReminder)
+        val medicationName = medicationsMap.value[reminder.medicationId]?.name
+            ?: appContext.getString(R.string.generic_medication_label)
+        alarmScheduler.schedule(newReminder, medicationName)
     }
 }

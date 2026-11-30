@@ -3,6 +3,8 @@ package com.gokcank.curalis.presentation.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gokcank.curalis.core.notification.NotificationPreferences
+import com.gokcank.curalis.domain.model.Appointment
+import com.gokcank.curalis.domain.repository.AppointmentRepository
 import com.gokcank.curalis.domain.repository.MedicationRepository
 import com.gokcank.curalis.domain.usecase.DoseAdherence
 import com.gokcank.curalis.domain.usecase.GetAdherenceStreakUseCase
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.ZoneId
@@ -42,6 +45,7 @@ data class TimeZoneChangeDialogState(
 class TodayStatusViewModel @Inject constructor(
     getRemindersBetweenDatesUseCase: GetRemindersBetweenDatesUseCase,
     medicationRepository: MedicationRepository,
+    appointmentRepository: AppointmentRepository,
     private val getAdherenceStreakUseCase: GetAdherenceStreakUseCase,
     private val notificationPreferences: NotificationPreferences,
     observeReminderHealthUseCase: ObserveReminderHealthUseCase
@@ -98,6 +102,17 @@ class TodayStatusViewModel @Inject constructor(
                 DoseAdherence.percentage(reminders, lateThreshold)
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    }
+
+    /** Bugünün henüz gidilmemiş randevuları, saate göre; Bugün ekranında küçük satır olarak gösterilir. */
+    val todayAppointments: StateFlow<List<Appointment>> = run {
+        val start = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val end = start + 24 * 60 * 60 * 1000L
+        appointmentRepository.getAllAppointments()
+            .map { all -> all.filter { !it.isVisited && it.timeInMillis in start until end }.sortedBy { it.timeInMillis } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     }
 
     init {

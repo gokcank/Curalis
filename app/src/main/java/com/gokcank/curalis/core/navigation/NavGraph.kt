@@ -257,7 +257,8 @@ fun NavGraph(
                 composable(route = Screen.DailyTimeline.route) {
                     com.gokcank.curalis.presentation.timeline.DailyTimelineScreen(
                         onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
-                        onNavigateToTroubleshooting = { navController.navigate(Screen.ReminderTroubleshooting.route) }
+                        onNavigateToTroubleshooting = { navController.navigate(Screen.ReminderTroubleshooting.route) },
+                        onNavigateToAppointments = { navController.navigate(Screen.AppointmentList.route) }
                     )
                 }
                 composable(route = Screen.HealthHub.route) {

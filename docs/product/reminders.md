@@ -188,6 +188,11 @@ The snooze duration should be configurable.
 
 Snoozing must never permanently modify the original schedule.
 
+A dose can be snoozed from its notification, from the full-screen reminder, from its actions on the Today screen
+(for a dose still waiting and not snoozed yet), or all waiting doses of the day at once ("Snooze all"). All of them do
+the same thing: the dose is marked **Snoozed** and a new reminder is set for the snooze duration from now. The
+Today summary counts a snoozed dose once, through its new reminder.
+
 ---
 
 # Missed Reminders

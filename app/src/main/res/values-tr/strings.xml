@@ -423,8 +423,6 @@
     <string name="generate_report_button">Rapor Oluştur</string>
 
     <!-- Günlük Zaman Çizelgesi -->
-    <string name="daily_timeline_date_header">%1$d %2$s %3$d</string>
-    <string name="daily_timeline_subtitle">Saat dilimlerine göre sıralanmış günlük doz takibi</string>
     <string name="take_all_button">Tümünü Al</string>
     <string name="skip_all_button">Tümünü Atla</string>
     <string name="snooze_all_button">Tümünü Ertele</string>
@@ -1012,4 +1010,17 @@
     <string name="health_appointments_desc">Doktor randevuları ve hatırlatmaları</string>
     <string name="health_doctors_desc">Doktorların ve acil durum kişilerin</string>
     <string name="about_row_desc">Sürüm, lisans ve gizlilik politikası</string>
+    <string name="more_actions_desc">Diğer işlemler</string>
+    <string name="today_next_label">SIRADAKİ</string>
+    <string name="snooze_dose_button">Ertele</string>
+    <string name="dose_mark_taken_desc">%1$s: aldım olarak işaretle</string>
+    <string name="today_appointment_row">Randevu %1$s · %2$s</string>
+    <plurals name="today_summary_today">
+        <item quantity="one">Bugün %1$d/%2$d doz alındı</item>
+        <item quantity="other">Bugün %1$d/%2$d doz alındı</item>
+    </plurals>
+    <plurals name="today_summary_day">
+        <item quantity="one">%1$d/%2$d doz alındı</item>
+        <item quantity="other">%1$d/%2$d doz alındı</item>
+    </plurals>
 </resources>
