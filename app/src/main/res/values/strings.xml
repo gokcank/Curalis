@@ -13,7 +13,6 @@
     <string name="change">Change</string>
     <string name="back">Back</string>
     <string name="delete">Delete</string>
-    <string name="unknown">Unknown</string>
     <string name="time">Time</string>
     <string name="date">Date</string>
     <string name="all">All</string>
@@ -33,11 +32,6 @@
     <string name="exact_alarm_dialog_settings_button">Open Settings</string>
 
     <!-- Dashboard / Home -->
-    <string name="greeting_morning">Good Morning ☀️</string>
-    <string name="greeting_day">Good Afternoon 🌤️</string>
-    <string name="greeting_evening">Good Evening 🌙</string>
-    <string name="greeting_night">Good Night 🌟</string>
-    <string name="dashboard_title_medications">Medications</string>
     <string name="dashboard_title_doctors">Doctors</string>
     <string name="dashboard_title_appointments">Appointments</string>
     <string name="dashboard_title_vitals">Vitals</string>
@@ -48,7 +42,6 @@
     <string name="no_medications_description">Medications you add will be listed here, and you can manage their reminders from here.</string>
     <string name="no_archived_medications_title">No archived medications</string>
     <string name="no_archived_medications_description">Medications you archive will appear here, and you can restore them anytime.</string>
-    <string name="upcoming_appointment">Upcoming Appointment</string>
 
     <!-- Medications -->
     <string name="my_medications">My Medications</string>
@@ -428,7 +421,6 @@
     <string name="generate_report_button">Generate Report</string>
 
     <!-- Daily Timeline -->
-    <string name="daily_timeline_title">Daily Timeline</string>
     <string name="daily_timeline_date_header">%1$d %2$s %3$d</string>
     <string name="daily_timeline_subtitle">Daily dose tracking sorted by time slot</string>
     <string name="take_all_button">Take All</string>
@@ -526,7 +518,6 @@
     <string name="no_past_appointments_desc">You don\'t have any past appointments yet.</string>
 
     <!-- Adherence Calendar -->
-    <string name="adherence_calendar_title">Medication Adherence Calendar</string>
     <string name="analytics_content_desc">Analytics</string>
     <string name="selected_day_dose_records_header">%1$d %2$s %3$d — Dose Records</string>
     <string name="no_dose_records_title">No dose records for this day</string>
@@ -614,17 +605,8 @@
 
     <!-- Home Screen -->
     <string name="generate_pdf_report_content_desc">Generate PDF Report</string>
-    <string name="calendar_content_desc">Calendar</string>
-    <string name="todays_pillbox_title">Today\'s Pillbox</string>
-    <string name="todays_summary_link">Today\'s Summary</string>
 
     <!-- Home: streak / adherence hero -->
-    <string name="home_streak_days">%1$d days</string>
-    <string name="home_next_up_label">Up next</string>
-    <string name="home_take_now_hint">Tap to mark as taken</string>
-    <string name="home_other_section_label">Other</string>
-    <string name="home_active_medications_count">%1$d active</string>
-    <string name="placebo_label">Placebo</string>
 
     <!-- Medication List -->
     <string name="refill_history_content_desc">Refill History</string>
@@ -1013,4 +995,18 @@
     </plurals>
     <string name="pdf_section_vitals">%1$d. Recent Measurements (%2$d)</string>
     <string name="report_language_label">Report language</string>
+
+    <!-- Bottom navigation and tabs (ADR-016) -->
+    <string name="tab_today">Today</string>
+    <string name="tab_medications">Medications</string>
+    <string name="tab_history">History</string>
+    <string name="tab_health">Health</string>
+    <string name="today_streak">%1$d-day streak</string>
+    <string name="today_adherence_30_days">Last 30 days: %1$d%%</string>
+    <string name="health_vitals_desc">Blood pressure, sugar, pulse and other readings</string>
+    <string name="health_symptoms_desc">Log symptoms and how strong they are</string>
+    <string name="health_notes_desc">Your daily notes</string>
+    <string name="health_appointments_desc">Doctor appointments and their reminders</string>
+    <string name="health_doctors_desc">Your doctors and emergency contacts</string>
+    <string name="about_row_desc">Version, license and privacy policy</string>
 </resources>

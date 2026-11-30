@@ -24,7 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -47,7 +47,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import android.app.Activity
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import com.gokcank.curalis.presentation.today.RefreshTodayStatusOnResume
+import com.gokcank.curalis.presentation.today.ReminderHealthBanner
+import com.gokcank.curalis.presentation.today.TimeZoneChangeDialog
+import com.gokcank.curalis.presentation.today.TodayStatusViewModel
+import com.gokcank.curalis.presentation.today.TodayStreakAndAdherence
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,9 +94,46 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DailyTimelineScreen(
-    onNavigateBack: () -> Unit,
-    viewModel: DailyTimelineViewModel = hiltViewModel()
+    onNavigateToSettings: () -> Unit,
+    onNavigateToTroubleshooting: () -> Unit,
+    viewModel: DailyTimelineViewModel = hiltViewModel(),
+    statusViewModel: TodayStatusViewModel = hiltViewModel()
 ) {
+    val reminderHealth by statusViewModel.reminderHealth.collectAsState()
+    val timeZoneChangeDialog by statusViewModel.timeZoneChangeDialog.collectAsState()
+    val streakDays by statusViewModel.streakDays.collectAsState()
+    val monthlyAdherence by statusViewModel.monthlyAdherencePercentage.collectAsState()
+    var showExitDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    RefreshTodayStatusOnResume(onResume = statusViewModel::refresh)
+
+    // Bugün sekmesi uygulamanın ilk ekranıdır (ADR-016): geri tuşu çıkışı sorar.
+    BackHandler { showExitDialog = true }
+
+    if (showExitDialog) {
+        AlertDialog(
+            onDismissRequest = { showExitDialog = false },
+            title = { Text(stringResource(R.string.exit_confirmation_title)) },
+            text = { Text(stringResource(R.string.exit_confirmation_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showExitDialog = false
+                    (context as? Activity)?.finish()
+                }) {
+                    Text(stringResource(R.string.exit), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showExitDialog = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+
+    timeZoneChangeDialog?.let { state ->
+        TimeZoneChangeDialog(state = state, onDismiss = statusViewModel::dismissTimeZoneChange)
+    }
+
     val groupedTimelineItems by viewModel.groupedTimelineItems.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     var pendingSkipReminder by remember { mutableStateOf<Reminder?>(null) }
@@ -106,10 +152,10 @@ fun DailyTimelineScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.daily_timeline_title), fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                title = { Text(stringResource(R.string.tab_today), fontWeight = FontWeight.Bold) },
+                actions = {
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
                     }
                 },
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -125,6 +171,15 @@ fun DailyTimelineScreen(
                 .padding(horizontal = 16.dp)
         ) {
             Spacer(modifier = Modifier.height(8.dp))
+
+            if (reminderHealth.hasIssues) {
+                ReminderHealthBanner(report = reminderHealth, onClick = onNavigateToTroubleshooting)
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+            if (streakDays > 0 || monthlyAdherence != null) {
+                TodayStreakAndAdherence(streakDays = streakDays, monthlyAdherencePercentage = monthlyAdherence)
+                Spacer(modifier = Modifier.height(12.dp))
+            }
 
             // Date Header
             Card(

@@ -13,7 +13,6 @@
     <string name="change">Değiştir</string>
     <string name="back">Geri Dön</string>
     <string name="delete">Sil</string>
-    <string name="unknown">Bilinmeyen</string>
     <string name="time">Saat</string>
     <string name="date">Tarih</string>
     <string name="all">Tümü</string>
@@ -33,11 +32,6 @@
     <string name="exact_alarm_dialog_settings_button">Ayarları Aç</string>
 
     <!-- Dashboard / Home -->
-    <string name="greeting_morning">Günaydın ☀️</string>
-    <string name="greeting_day">İyi Günler 🌤️</string>
-    <string name="greeting_evening">İyi Akşamlar 🌙</string>
-    <string name="greeting_night">İyi Geceler 🌟</string>
-    <string name="dashboard_title_medications">İlaçlar</string>
     <string name="dashboard_title_doctors">Doktorlar</string>
     <string name="dashboard_title_appointments">Randevular</string>
     <string name="dashboard_title_vitals">Ölçümler</string>
@@ -48,7 +42,6 @@
     <string name="no_medications_description">Eklediğiniz ilaçlar burada listelenir ve hatırlatıcıları buradan yönetilir.</string>
     <string name="no_archived_medications_title">Arşivde ilaç yok</string>
     <string name="no_archived_medications_description">Arşivlediğiniz ilaçlar burada görünür ve istediğiniz zaman geri alabilirsiniz.</string>
-    <string name="upcoming_appointment">Yaklaşan Randevu</string>
 
     <!-- Medications -->
     <string name="my_medications">İlaçlarım</string>
@@ -430,7 +423,6 @@
     <string name="generate_report_button">Rapor Oluştur</string>
 
     <!-- Günlük Zaman Çizelgesi -->
-    <string name="daily_timeline_title">Günlük Zaman Çizelgesi</string>
     <string name="daily_timeline_date_header">%1$d %2$s %3$d</string>
     <string name="daily_timeline_subtitle">Saat dilimlerine göre sıralanmış günlük doz takibi</string>
     <string name="take_all_button">Tümünü Al</string>
@@ -528,7 +520,6 @@
     <string name="no_past_appointments_desc">Zamanı geçmiş bir randevunuz henüz yok.</string>
 
     <!-- Uyum Takvimi -->
-    <string name="adherence_calendar_title">İlaç Uyum Takvimi</string>
     <string name="analytics_content_desc">Analizler</string>
     <string name="selected_day_dose_records_header">%1$d %2$s %3$d — Doz Kayıtları</string>
     <string name="no_dose_records_title">Bu gün için doz kaydı yok</string>
@@ -616,17 +607,8 @@
 
     <!-- Ana Ekran -->
     <string name="generate_pdf_report_content_desc">PDF rapor oluştur</string>
-    <string name="calendar_content_desc">Takvim</string>
-    <string name="todays_pillbox_title">Bugünün Kutusu</string>
-    <string name="todays_summary_link">Bugünün Özeti</string>
 
     <!-- Ana ekran: seri / uyum başlığı -->
-    <string name="home_streak_days">%1$d gün</string>
-    <string name="home_next_up_label">Sırada</string>
-    <string name="home_take_now_hint">Dokun, aldım de</string>
-    <string name="home_other_section_label">Diğer</string>
-    <string name="home_active_medications_count">%1$d aktif</string>
-    <string name="placebo_label">Plasebo</string>
 
     <!-- İlaç Listesi -->
     <string name="refill_history_content_desc">Yenileme Geçmişi</string>
@@ -1016,4 +998,18 @@
     </plurals>
     <string name="pdf_section_vitals">%1$d. Son Ölçümler Geçmişi (%2$d Ölçüm)</string>
     <string name="report_language_label">Rapor dili</string>
+
+    <!-- Bottom navigation and tabs (ADR-016) -->
+    <string name="tab_today">Bugün</string>
+    <string name="tab_medications">İlaçlar</string>
+    <string name="tab_history">Geçmiş</string>
+    <string name="tab_health">Sağlık</string>
+    <string name="today_streak">%1$d günlük seri</string>
+    <string name="today_adherence_30_days">Son 30 gün: %%%1$d</string>
+    <string name="health_vitals_desc">Tansiyon, şeker, nabız ve diğer ölçümler</string>
+    <string name="health_symptoms_desc">Belirtileri ve şiddetini kaydet</string>
+    <string name="health_notes_desc">Günlük notların</string>
+    <string name="health_appointments_desc">Doktor randevuları ve hatırlatmaları</string>
+    <string name="health_doctors_desc">Doktorların ve acil durum kişilerin</string>
+    <string name="about_row_desc">Sürüm, lisans ve gizlilik politikası</string>
 </resources>

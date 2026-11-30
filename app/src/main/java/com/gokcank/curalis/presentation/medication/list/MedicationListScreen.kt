@@ -30,7 +30,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
@@ -117,8 +117,8 @@ import java.util.Locale
 @Composable
 fun MedicationListScreen(
     onNavigateToAddEdit: (String?) -> Unit,
-    onNavigateBack: () -> Unit,
     onNavigateToStockHistory: () -> Unit,
+    onNavigateToSettings: () -> Unit,
     viewModel: MedicationListViewModel = hiltViewModel()
 ) {
     val activeMedications by viewModel.activeMedications.collectAsState()
@@ -325,11 +325,6 @@ fun MedicationListScreen(
                 )
             } else TopAppBar(
                 title = { Text(stringResource(R.string.my_medications), fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
                 actions = {
                     IconButton(onClick = {
                         scope.launch {
@@ -368,6 +363,9 @@ fun MedicationListScreen(
                             imageVector = Icons.Default.Description,
                             contentDescription = stringResource(R.string.generate_pdf_report_content_desc)
                         )
+                    }
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
                     }
                 },
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)

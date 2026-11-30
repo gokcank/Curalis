@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.gokcank.curalis.core.timeline.TimelinePreferences
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
@@ -62,6 +63,7 @@ fun SettingsScreen(
     onNavigateToNotificationSettings: () -> Unit = {},
     onNavigateToAppLockSettings: () -> Unit = {},
     onNavigateToHelpCenter: () -> Unit = {},
+    onNavigateToAbout: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     Scaffold(
@@ -428,6 +430,39 @@ fun SettingsScreen(
                         stringResource(R.string.view_button),
                         // Ekran okuyucu yalnızca "Yönet" demesin; neyin yönetildiğini de söylesin.
                         modifier = Modifier.clearAndSetSemantics { contentDescription = onNavigateToHelpCenterDesc }
+                    )
+                }
+            }
+
+            // Hakkında, ADR-016 ile kaldırılan ana ekranın üst çubuğundan buraya taşındı.
+            Spacer(modifier = Modifier.padding(vertical = 8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.about), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(R.string.about_row_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                val onNavigateToAboutDesc = stringResource(R.string.view_target_desc, stringResource(R.string.about))
+                Button(
+                    onClick = onNavigateToAbout,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary
+                    )
+                ) {
+                    Icon(imageVector = Icons.Default.Info, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.view_button),
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = onNavigateToAboutDesc }
                     )
                 }
             }

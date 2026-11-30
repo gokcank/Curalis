@@ -81,7 +81,7 @@ Acknowledged
 ## First Day of a Medication
 
 A medication has no doses before the moment it was added: added at 20:30, that day's 09:00 dose does not exist and
-is shown nowhere (timeline, calendar, home screen, widget, evening summary, PDF report, analytics). Doses after that
+is shown nowhere (Today, calendar, widget, evening summary, PDF report, analytics). Doses after that
 moment and the following days are unchanged, and "every X days" or cyclic counting still starts on that day. Stored
 records (for example from a backup) are kept as they are.
 
@@ -91,7 +91,7 @@ records (for example from a backup) are kept as they are.
 
 Pausing a medication ("Askıya Al") or archiving it ("Sadece İlacı Sil", "Tedaviyi Bitir") removes its upcoming
 reminders and alarms; resuming or unarchiving sets them again from that moment. The time span in between is stored
-(ADR-014), and no dose inside it is shown anywhere (timeline, calendar, home screen, widget, PDF report, analytics,
+(ADR-014), and no dose inside it is shown anywhere (Today, calendar, widget, PDF report, analytics,
 evening summary), also after the medication is active again. On the day it becomes active again, doses after that
 moment are shown. Doses taken or skipped before the pause keep their record.
 
@@ -228,7 +228,7 @@ When enabled, inventory should only decrease after the user confirms medication 
 
 Skipped or missed reminders must not affect inventory.
 
-The same rule applies on every path where a dose can be marked as taken (notification, full-screen reminder, timeline, home screen, widget, "take all"):
+The same rule applies on every path where a dose can be marked as taken (notification, full-screen reminder, Today, widget, "take all"):
 
 - Amount: the dose written for the reminder's time when it is a positive whole number (e.g. "2"); otherwise (fraction, text, empty) one unit. Inventory is stored as a whole number.
 - Inventory never goes below zero; an empty inventory is left unchanged.
@@ -283,7 +283,7 @@ The scheduling strategy should be documented and applied consistently.
 
 Strategy: reminder times follow the local clock. A dose set for 08:00 goes off at 08:00 in whatever time zone the device is in. When the time zone changes, future reminders and alarms are rebuilt for the new local time, and a notification tells the user.
 
-The home screen then shows an explanation once. It lists the previous and new time zone, the time difference, and the reminder times of each medication that sets alarms. Nothing is changed by it. The system does not report the previous zone, so the app remembers the last zone the user saw. If the zone changes again before the explanation is seen, it still starts from that remembered zone. If the user is back in the starting zone, there is nothing to explain and the notification is removed.
+The Today screen then shows an explanation once. It lists the previous and new time zone, the time difference, and the reminder times of each medication that sets alarms. Nothing is changed by it. The system does not report the previous zone, so the app remembers the last zone the user saw. If the zone changes again before the explanation is seen, it still starts from that remembered zone. If the user is back in the starting zone, there is nothing to explain and the notification is removed.
 
 ---
 
@@ -301,7 +301,7 @@ Scheduled reminders should survive device restarts whenever the platform allows.
 
 The application should restore reminder schedules automatically.
 
-A restart clears every alarm, so a dose whose time passed while the device was off never got its reminder. On restart such doses (still scheduled, time or rescheduled time in the past) are marked **Missed**. If any were marked (placebo doses are not counted), one notification says how many doses were missed while the phone was off. It names no medication, and tapping it opens the daily timeline, where the doses can still be corrected. An app update does the same clean-up without the notification, because the device was not off.
+A restart clears every alarm, so a dose whose time passed while the device was off never got its reminder. On restart such doses (still scheduled, time or rescheduled time in the past) are marked **Missed**. If any were marked (placebo doses are not counted), one notification says how many doses were missed while the phone was off. It names no medication, and tapping it opens the Today tab, where the doses can still be corrected. An app update does the same clean-up without the notification, because the device was not off.
 
 Android also clears every alarm when the user force-stops the app from the phone's settings, and opening the app again
 does not bring them back by itself. So each time the app process starts, the reminder alarms (medications,
@@ -341,7 +341,7 @@ If reminder scheduling fails, the application should attempt recovery where poss
 
 Users should be informed when critical reminder scheduling cannot be guaranteed.
 
-The home screen shows a warning banner while any of these is true:
+The Today screen shows a warning banner at the top while any of these is true:
 
 - A dose's reminder never went off: its time (or its rescheduled time) passed more than 15 minutes ago, within the last 24 hours, and the alarm never fired. Doses that have no alarm are not counted (placebo days, as-needed medications, suspended or archived medications, doses after the end of a fixed-length treatment).
 - Notifications, or the medication reminder category, are turned off.

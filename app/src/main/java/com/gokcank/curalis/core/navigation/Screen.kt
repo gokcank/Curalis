@@ -8,7 +8,8 @@ sealed class Screen(val route: String) {
         }
     }
 
-    data object Home : Screen("home_screen")
+    /** Sağlık sekmesinin kökü (ADR-016): ölçümler, semptomlar, notlar, randevular, doktorlar. */
+    data object HealthHub : Screen("health_hub_screen")
     data object Settings : Screen("settings_screen")
     data object NotificationSettings : Screen("notification_settings_screen")
     data object ReminderTroubleshooting : Screen("reminder_troubleshooting_screen")

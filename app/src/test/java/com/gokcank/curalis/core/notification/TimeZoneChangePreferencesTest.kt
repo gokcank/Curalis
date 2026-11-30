@@ -1,7 +1,7 @@
 package com.gokcank.curalis.core.notification
 
 import com.gokcank.curalis.domain.usecase.TimeZoneChange
-import com.gokcank.curalis.presentation.home.offsetDifferenceLabel
+import com.gokcank.curalis.presentation.today.offsetDifferenceLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

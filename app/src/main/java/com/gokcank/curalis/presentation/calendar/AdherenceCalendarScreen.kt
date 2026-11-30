@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.BarChart
@@ -60,6 +59,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.gokcank.curalis.R
 import com.gokcank.curalis.core.theme.LocalCuralisColors
 import com.gokcank.curalis.presentation.components.EmptyState
+import com.gokcank.curalis.presentation.components.PdfReportButton
+import androidx.compose.material.icons.filled.Settings
 import com.gokcank.curalis.presentation.components.ReminderStateBadge
 import com.gokcank.curalis.presentation.components.icon
 import java.text.SimpleDateFormat
@@ -72,10 +73,11 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdherenceCalendarScreen(
-    onNavigateBack: () -> Unit,
-    onNavigateToAnalytics: () -> Unit = {},
+    onNavigateToAnalytics: () -> Unit,
+    onNavigateToSettings: () -> Unit,
     viewModel: AdherenceCalendarViewModel = hiltViewModel()
 ) {
+    val medicationsMap by viewModel.medicationsMap.collectAsState()
     val currentYearMonth by viewModel.currentYearMonth.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val dayStatusMap by viewModel.dayStatusMap.collectAsState()
@@ -86,19 +88,10 @@ fun AdherenceCalendarScreen(
             TopAppBar(
                 title = {
                     Text(
-                        stringResource(R.string.adherence_calendar_title),
+                        stringResource(R.string.tab_history),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
                 },
                 actions = {
                     IconButton(onClick = onNavigateToAnalytics) {
@@ -107,7 +100,13 @@ fun AdherenceCalendarScreen(
                             contentDescription = stringResource(R.string.analytics_content_desc)
                         )
                     }
-                }
+                    // PDF rapor ADR-016 ile kaldırılan ana ekrandan buraya taşındı.
+                    PdfReportButton(medications = medicationsMap.values.toList())
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
+                    }
+                },
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         }
     ) { innerPadding ->
