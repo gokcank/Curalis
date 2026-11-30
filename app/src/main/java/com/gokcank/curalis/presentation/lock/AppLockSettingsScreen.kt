@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.lock
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -139,9 +141,8 @@ fun AppLockSettingsScreen(
             } else {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
+                    colors = contentCardColors(),
+                    border = contentCardBorder()
                 ) {
                     Row(
                         modifier = Modifier

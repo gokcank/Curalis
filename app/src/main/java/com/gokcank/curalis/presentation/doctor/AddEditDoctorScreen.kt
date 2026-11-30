@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.doctor
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -143,7 +145,7 @@ fun AddEditDoctorScreen(
                         linkedAppointments.forEach { appointment ->
                             Card(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                                colors = contentCardColors(), border = contentCardBorder()
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -223,7 +225,7 @@ fun AddEditDoctorScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(vertical = 4.dp),
-                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                                    colors = contentCardColors(), border = contentCardBorder()
                                 ) {
                                     Row(
                                         modifier = Modifier

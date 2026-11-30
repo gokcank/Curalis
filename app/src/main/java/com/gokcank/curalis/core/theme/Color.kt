@@ -40,24 +40,29 @@ val LightOnTertiary = Color(0xFFFFFFFF)
 val LightTertiaryContainer = Color(0xFFE0E0DA)
 val LightOnTertiaryContainer = Color(0xFF1C1C18)
 
-// Tamamen nötr (R=G=B, sıfır renk sapması) gri ölçek. Tonlar, Material 3'ün kendi
-// kütüphanesinde gömülü resmi "Neutral" ton paletindeki (BaselineTonalPalette)
-// aydınlık basamaklarıyla aynı aralıklarla seçildi — ardışık tonlar arasında yeterli
-// fark bırakılarak (background→surface→surfaceVariant her seferinde belirgin şekilde
-// atlanarak) düz renk geçişlerinde (bkz. HomeScreen gradyanı) bantlanma/şerit
-// oluşmaması hedeflendi. Ayrıca gradyan tamamen düz renge çevrildi (bkz. HomeScreen.kt).
-val LightBackground = Color(0xFFC9C9C9)
+// Açık tema yüzeyleri (ADR-016): ekranların zemini bölüm gradyanıdır (SectionColors.kt);
+// kartlar beyaz ve ince kenarlıdır (contentCardColors/contentCardBorder). Buradaki
+// background yalnızca gradyanın çizilmediği yerlerde (açılış, kilit, alarm ekranı) görünür.
+// Eski orta gri ölçek (#C9C9C9 / #B0B0B0) uygulamayı ağır gösterdiği için bırakıldı.
+val LightBackground = Color(0xFFF6F8FB)
 val LightOnBackground = Color(0xFF1D1D1D)
-val LightSurface = Color(0xFFD3D3D3)
+val LightSurface = Color(0xFFFFFFFF)
 val LightOnSurface = Color(0xFF1D1D1D)
-val LightSurfaceVariant = Color(0xFFB0B0B0)
-val LightOnSurfaceVariant = Color(0xFF3D3D3D)
-val LightOutline = Color(0xFF6E6E6E)
-val LightOutlineVariant = Color(0xFFA3A3A3)
-// Yükseltilmiş yüzeylerdeki (Card/AppBar/FAB) renkli "glow" bindirmesini önlemek için
-// nötr gri bir surfaceTint — varsayılan olarak primary kullanılıp doygun mavi her
-// yükseltilmiş yüzeyde hafif bir parlama yaratıyordu.
-val LightSurfaceTint = Color(0xFFB0B0B0)
+val LightSurfaceVariant = Color(0xFFF1F3F6)
+val LightOnSurfaceVariant = Color(0xFF44474E)
+val LightOutline = Color(0xFF74777F)
+val LightOutlineVariant = Color(0xFFE1E4EA)
+// Yükseltilmiş yüzeylerde renkli "glow" bindirmesi olmasın diye beyaz (yüzeyle aynı).
+val LightSurfaceTint = Color(0xFFFFFFFF)
+// Material 3 bileşenlerinin (varsayılan Card, alt sayfa, menü) kullandığı katmanlar;
+// tanımlanmazsa kütüphanenin mor tonlu varsayılanları gelir.
+val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
+val LightSurfaceContainerLow = Color(0xFFFFFFFF)
+val LightSurfaceContainer = Color(0xFFFFFFFF)
+val LightSurfaceContainerHigh = Color(0xFFF7F8FA)
+val LightSurfaceContainerHighest = Color(0xFFFFFFFF)
+val LightSurfaceDim = Color(0xFFE2E5EA)
+val LightSurfaceBright = Color(0xFFFFFFFF)
 
 val LightError = Color(0xFFB3261E)
 val LightOnError = Color(0xFFFFFFFF)

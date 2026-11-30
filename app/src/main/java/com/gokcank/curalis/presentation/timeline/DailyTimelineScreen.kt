@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.timeline
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
@@ -411,7 +413,7 @@ fun TimelineCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = contentCardColors(), border = contentCardBorder()
     ) {
         Column(
             modifier = Modifier

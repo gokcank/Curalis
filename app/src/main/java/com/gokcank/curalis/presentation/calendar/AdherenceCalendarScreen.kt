@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.calendar
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -314,7 +316,7 @@ fun DailyReminderCard(item: DailyReminderItem) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = contentCardColors(), border = contentCardBorder()
     ) {
         Row(
             modifier = Modifier

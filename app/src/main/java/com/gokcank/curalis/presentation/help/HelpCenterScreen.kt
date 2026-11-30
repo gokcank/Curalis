@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.help
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -98,7 +100,7 @@ private fun FaqItem(entry: FaqEntry) {
             .fillMaxWidth()
             .animateContentSize()
             .clickable { expanded = !expanded },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = contentCardColors(), border = contentCardBorder()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(

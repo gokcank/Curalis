@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.vital
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -236,7 +238,7 @@ fun VitalItem(
                 onClick = {},
                 onLongClick = onDelete
             ),
-        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = contentCardColors(), border = contentCardBorder()
     ) {
         Row(
             modifier = Modifier

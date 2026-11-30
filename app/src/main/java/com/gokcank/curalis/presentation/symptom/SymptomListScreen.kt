@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.symptom
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -197,7 +199,7 @@ fun SymptomItem(
                 onClick = {},
                 onLongClick = onDelete
             ),
-        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = contentCardColors(), border = contentCardBorder()
     ) {
         Row(
             modifier = Modifier

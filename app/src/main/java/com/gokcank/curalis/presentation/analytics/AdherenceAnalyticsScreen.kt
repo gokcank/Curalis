@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.analytics
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -140,7 +142,7 @@ fun AdherenceAnalyticsScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        colors = contentCardColors(), border = contentCardBorder()
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
@@ -219,7 +221,7 @@ fun AdherencePercentageCard(
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = contentCardColors(), border = contentCardBorder()
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

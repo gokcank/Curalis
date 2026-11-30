@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.troubleshooting
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -133,7 +135,7 @@ fun ReminderTroubleshootingScreen(
             val (title, body) = manufacturerInstructions(uiState.manufacturer)
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                colors = contentCardColors(), border = contentCardBorder()
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
@@ -167,7 +169,7 @@ private fun TroubleshootingItem(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = contentCardColors(), border = contentCardBorder()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

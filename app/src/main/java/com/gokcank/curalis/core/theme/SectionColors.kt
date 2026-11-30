@@ -1,11 +1,16 @@
 package com.gokcank.curalis.core.theme
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.material3.CardColors
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -47,6 +52,26 @@ fun sectionBackgroundModifier(themeMode: ThemeMode): Modifier =
     } else {
         Modifier.background(MaterialTheme.colorScheme.background)
     }
+
+/**
+ * İçerik kartlarının rengi (ADR-016): açık temada gradyan üstünde beyaz kart; koyu ve
+ * AMOLED'de önceki gibi surfaceVariant.
+ */
+@Composable
+fun contentCardColors(): CardColors {
+    val themeMode by rememberSectionThemeMode()
+    return CardDefaults.cardColors(
+        containerColor = if (themeMode == ThemeMode.LIGHT) MaterialTheme.colorScheme.surface
+        else MaterialTheme.colorScheme.surfaceVariant
+    )
+}
+
+/** Açık temada beyaz kartı gradyandan ayıran ince kenar; koyu temalarda kenar yok. */
+@Composable
+fun contentCardBorder(): BorderStroke? {
+    val themeMode by rememberSectionThemeMode()
+    return if (themeMode == ThemeMode.LIGHT) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
+}
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)

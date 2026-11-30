@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.alarm
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -427,7 +429,7 @@ private fun AlarmDoseCard(
     val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = contentCardColors(), border = contentCardBorder(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         modifier = Modifier.fillMaxWidth()
     ) {

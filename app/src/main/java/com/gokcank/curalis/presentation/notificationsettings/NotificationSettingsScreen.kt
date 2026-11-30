@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.notificationsettings
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -712,7 +714,7 @@ fun NotificationSettingsScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                colors = contentCardColors(), border = contentCardBorder()
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(

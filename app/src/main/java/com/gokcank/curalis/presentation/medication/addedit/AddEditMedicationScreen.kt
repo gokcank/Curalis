@@ -1,5 +1,7 @@
 package com.gokcank.curalis.presentation.medication.addedit
 
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
 import com.gokcank.curalis.core.theme.MedicationAccentColorNames
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -877,7 +879,7 @@ fun AddEditMedicationScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        colors = contentCardColors(), border = contentCardBorder()
                     ) {
                         Row(
                             modifier = Modifier
@@ -1292,7 +1294,7 @@ fun SuggestionItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = contentCardColors(), border = contentCardBorder()
     ) {
         Row(
             modifier = Modifier
