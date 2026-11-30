@@ -371,9 +371,6 @@
     <string name="notifications_section_title">Bildirimler</string>
     <string name="notification_settings_row_title">Bildirim ve Hatırlatıcı Ayarları</string>
     <string name="notification_settings_row_desc">Sessiz saatler, kilit ekranı gizliliği ve bildirim kategorileri</string>
-    <string name="manage_target_desc">%1$s: yönet</string>
-    <string name="view_target_desc">%1$s: görüntüle</string>
-    <string name="manage_button">Yönet</string>
     <string name="timeline_slots_title">Zaman Çizelgesi Dilimleri</string>
     <string name="timeline_slots_desc">Günlük Zaman Çizelgesi ekranındaki Sabah/Öğle/Akşam dilimlerinin başlangıç saatlerini değiştirin.</string>
     <string name="morning_start_label">Sabah başlangıcı</string>
@@ -386,7 +383,6 @@
     <string name="support_section_title">Destek</string>
     <string name="help_center_row_title">Yardım Merkezi / SSS</string>
     <string name="help_center_row_desc">Sık sorulan sorular ve çözümleri</string>
-    <string name="view_button">Görüntüle</string>
 
     <!-- Uyum Analizleri -->
     <string name="weekly_adherence_title">Haftalık Uyum</string>
@@ -897,7 +893,6 @@
     <string name="app_lock_forgot_pin_prompt_subtitle">Telefonunuzun ekran kilidini kullanın, sonra yeni PIN belirleyin</string>
     <string name="app_lock_forgot_pin_no_lock_title">Bu telefonda ekran kilidi yok</string>
     <string name="app_lock_forgot_pin_no_lock_text">Curalis, PIN olmadan yalnızca telefonun kendi ekran kilidiyle açılabilir; bu telefonda ekran kilidi yok. PIN\'i hatırlamıyorsanız tek yol, telefon ayarlarından uygulamanın verilerini temizlemektir. Bu, kayıtlarınızı siler; ardından son yedeğinizi geri yükleyebilirsiniz.</string>
-    <string name="app_lock_manage">Yönet</string>
     <string name="app_lock_status_on">Açık</string>
     <string name="app_lock_status_off">Kapalı</string>
     <string name="app_lock_enter_pin">PIN\'inizi girin</string>
@@ -996,6 +991,8 @@
     <string name="tab_medications">İlaçlar</string>
     <string name="tab_history">Geçmiş</string>
     <string name="tab_health">Sağlık</string>
+    <string name="health_next_appointment">Sıradaki randevu</string>
+    <string name="health_last_measurement">Son ölçüm</string>
     <string name="history_calendar">Takvim</string>
     <string name="history_statistics">İstatistik</string>
     <!-- İlaç sayfası (ADR-016) -->

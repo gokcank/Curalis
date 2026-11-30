@@ -369,9 +369,6 @@
     <string name="notifications_section_title">Notifications</string>
     <string name="notification_settings_row_title">Notification &amp; Reminder Settings</string>
     <string name="notification_settings_row_desc">Quiet hours, lock screen privacy and notification categories</string>
-    <string name="manage_target_desc">Manage %1$s</string>
-    <string name="view_target_desc">View %1$s</string>
-    <string name="manage_button">Manage</string>
     <string name="timeline_slots_title">Timeline Slots</string>
     <string name="timeline_slots_desc">Change the start times of the Morning/Afternoon/Evening slots on the Daily Timeline screen.</string>
     <string name="morning_start_label">Morning start</string>
@@ -384,7 +381,6 @@
     <string name="support_section_title">Support</string>
     <string name="help_center_row_title">Help Center / FAQ</string>
     <string name="help_center_row_desc">Frequently asked questions and their solutions</string>
-    <string name="view_button">View</string>
 
     <!-- Adherence Analytics -->
     <string name="weekly_adherence_title">Weekly Adherence</string>
@@ -895,7 +891,6 @@
     <string name="app_lock_forgot_pin_prompt_subtitle">Use your phone\'s screen lock, then set a new PIN</string>
     <string name="app_lock_forgot_pin_no_lock_title">No screen lock on this phone</string>
     <string name="app_lock_forgot_pin_no_lock_text">Curalis can only be unlocked without the PIN through the phone\'s own screen lock, and this phone has none. If you cannot remember the PIN, the only way in is to clear the app\'s data in the phone\'s settings; that deletes your records, and you can then restore your latest backup.</string>
-    <string name="app_lock_manage">Manage</string>
     <string name="app_lock_status_on">On</string>
     <string name="app_lock_status_off">Off</string>
     <string name="app_lock_enter_pin">Enter your PIN</string>
@@ -993,6 +988,8 @@
     <string name="tab_medications">Medications</string>
     <string name="tab_history">History</string>
     <string name="tab_health">Health</string>
+    <string name="health_next_appointment">Next appointment</string>
+    <string name="health_last_measurement">Last measurement</string>
     <string name="history_calendar">Calendar</string>
     <string name="history_statistics">Statistics</string>
     <!-- İlaç sayfası (ADR-016) -->

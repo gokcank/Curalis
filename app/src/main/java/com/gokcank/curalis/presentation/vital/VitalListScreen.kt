@@ -225,11 +225,7 @@ fun VitalItem(
     val dateFormat = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()) }
     val dateString = dateFormat.format(Date(vital.timeInMillis))
     
-    val valueText = if (vital.value2 != null) {
-        "${vital.value1.toInt()}/${vital.value2.toInt()} ${vital.unit}"
-    } else {
-        "${vital.value1} ${vital.unit}"
-    }
+    val valueText = vital.valueText()
 
     Card(
         modifier = Modifier
@@ -284,8 +280,6 @@ fun VitalItem(
                     Text(
                         text = stringResource(vital.type.displayNameRes()),
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
                     )
                     Text(text = dateString, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

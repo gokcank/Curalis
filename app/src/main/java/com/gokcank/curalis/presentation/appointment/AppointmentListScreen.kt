@@ -235,8 +235,6 @@ fun AppointmentItem(
                 Text(
                     text = appointment.title,
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
                 )
                 Text(text = dateString, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 if (!appointment.location.isNullOrBlank()) {
@@ -244,8 +242,6 @@ fun AppointmentItem(
                         text = appointment.location,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 if (appointment.isVisited) {

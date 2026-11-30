@@ -20,3 +20,7 @@ fun VitalType.displayNameRes(): Int = when (this) {
     VitalType.BODY_FAT -> R.string.vital_type_body_fat_short
     VitalType.STEP_COUNT -> R.string.vital_type_step_count_short
 }
+
+/** Ölçümün değeri birimiyle: "120/80 mmHg", "72.5 kg". */
+fun com.gokcank.curalis.domain.model.Vital.valueText(): String =
+    if (value2 != null) "${value1.toInt()}/${value2.toInt()} $unit" else "$value1 $unit"

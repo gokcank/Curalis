@@ -199,16 +199,12 @@ fun DoctorItem(
                 Text(
                     text = doctor.name,
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
                 )
                 if (!doctor.specialty.isNullOrBlank()) {
                     Text(
                         text = doctor.specialty,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

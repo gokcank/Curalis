@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.gokcank.curalis.R
+import androidx.compose.ui.text.font.FontWeight
 import com.gokcank.curalis.core.theme.SectionAccentNotes
 import com.gokcank.curalis.core.theme.rememberSectionThemeMode
 import com.gokcank.curalis.core.theme.sectionBackgroundModifier
@@ -127,7 +128,9 @@ fun DailyNoteListScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = SectionAccentNotes)
+                // ADR-016: bölüm rengi tam renkli kutu değil, yalnızca vurgu.
+                colors = contentCardColors(),
+                border = contentCardBorder()
             ) {
                 Row(
                     modifier = Modifier
@@ -136,17 +139,18 @@ fun DailyNoteListScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (todayNote != null) stringResource(R.string.edit_today_note_title) else stringResource(R.string.add_today_note_title),
                             style = MaterialTheme.typography.titleMedium,
-                            color = Color.White
+                            fontWeight = FontWeight.SemiBold,
+                            color = SectionAccentNotes
                         )
                         Text(
                             text = todayNote?.content?.take(60) ?: stringResource(R.string.today_note_placeholder),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.85f),
-                            maxLines = 1,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -156,7 +160,7 @@ fun DailyNoteListScreen(
                         Icon(
                             imageVector = Icons.Default.Edit,
                             contentDescription = null,
-                            tint = Color.White
+                            tint = SectionAccentNotes
                         )
                     }
                 }

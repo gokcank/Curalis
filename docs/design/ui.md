@@ -148,6 +148,17 @@ Settings should contain application configuration only.
 
 Medical information should never be hidden inside settings.
 
+Settings are grouped in white cards under section titles (ADR-016). A setting that opens another screen is a whole
+tappable row with an icon, a title, a short description and an arrow; there are no separate "Manage" or "View"
+buttons. Theme is a three-way segmented control; the timeline slot hours are one dropdown per line.
+
+# Health Screen
+
+The Health tab lists its five sections (measurements, symptoms, daily notes, appointments, doctors) with their
+section-colored icons (ADR-016). Above them, two summary cards appear only when there is data: the next appointment
+not yet visited and the most recent measurement, each as entered by the user and never interpreted. Tapping a card
+opens its list.
+
 ---
 
 # Information Hierarchy

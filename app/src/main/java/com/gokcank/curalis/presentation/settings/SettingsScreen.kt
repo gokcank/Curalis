@@ -1,42 +1,51 @@
 package com.gokcank.curalis.presentation.settings
 
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import com.gokcank.curalis.core.timeline.TimelinePreferences
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CloudUpload
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -45,16 +54,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.gokcank.curalis.R
 import com.gokcank.curalis.core.theme.ThemeMode
+import com.gokcank.curalis.core.theme.contentCardBorder
+import com.gokcank.curalis.core.theme.contentCardColors
+import com.gokcank.curalis.core.timeline.TimelinePreferences
 
+/**
+ * Ayarlar (ADR-016): bölümler beyaz kartlarda; açılan her ayarın satırının tamamı dokunulabilir ve
+ * sağda ok taşır ("Yönet" düğmeleri kalktı). Ayar ekranları vurgu olarak colorScheme.primary kullanır.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -69,18 +87,16 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.settings), color = MaterialTheme.colorScheme.primary) },
+                title = { Text(stringResource(R.string.settings), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
-        }
+        },
+        containerColor = Color.Transparent
     ) { padding ->
         val themeMode by viewModel.themeMode.collectAsState()
         val isAppLockEnabled by viewModel.isAppLockEnabled.collectAsState()
@@ -90,382 +106,232 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp)
                 .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = stringResource(R.string.appearance),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.theme_mode), style = MaterialTheme.typography.bodyLarge)
+            SectionTitle(stringResource(R.string.appearance))
+            SettingsCard {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    RowHeader(Icons.Default.Palette, stringResource(R.string.theme_mode), stringResource(R.string.theme_mode_desc))
+                    Spacer(modifier = Modifier.heightIn(min = 12.dp))
+                    val themes = listOf(
+                        ThemeMode.LIGHT to R.string.theme_light,
+                        ThemeMode.DARK to R.string.theme_dark,
+                        ThemeMode.AMOLED to R.string.theme_amoled
+                    )
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        themes.forEachIndexed { index, (mode, label) ->
+                            SegmentedButton(
+                                selected = themeMode == mode,
+                                onClick = { viewModel.setThemeMode(mode) },
+                                shape = SegmentedButtonDefaults.itemShape(index = index, count = themes.size)
+                            ) { Text(stringResource(label)) }
+                        }
+                    }
+                }
+                RowDivider()
+                LanguageRow()
+            }
+
+            SectionTitle(stringResource(R.string.notifications_section_title))
+            SettingsCard {
+                NavigationRow(
+                    icon = Icons.Default.Notifications,
+                    title = stringResource(R.string.notification_settings_row_title),
+                    description = stringResource(R.string.notification_settings_row_desc),
+                    onClick = onNavigateToNotificationSettings
+                )
+            }
+
+            SectionTitle(stringResource(R.string.timeline_slots_title))
+            SettingsCard {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    RowHeader(Icons.Default.Schedule, null, stringResource(R.string.timeline_slots_desc))
+                    TimelineSlotDropdown(
+                        label = stringResource(R.string.morning_start_label),
+                        selectedHour = timelineSlotBounds.morningStartHour,
+                        options = TimelinePreferences.MORNING_START_OPTIONS,
+                        onSelect = viewModel::setMorningStartHour
+                    )
+                    TimelineSlotDropdown(
+                        label = stringResource(R.string.afternoon_start_label),
+                        selectedHour = timelineSlotBounds.afternoonStartHour,
+                        options = TimelinePreferences.AFTERNOON_START_OPTIONS,
+                        onSelect = viewModel::setAfternoonStartHour
+                    )
+                    TimelineSlotDropdown(
+                        label = stringResource(R.string.evening_start_label),
+                        selectedHour = timelineSlotBounds.eveningStartHour,
+                        options = TimelinePreferences.EVENING_START_OPTIONS,
+                        onSelect = viewModel::setEveningStartHour
+                    )
+                }
+            }
+
+            SectionTitle(stringResource(R.string.security))
+            SettingsCard {
+                NavigationRow(
+                    icon = Icons.Default.Lock,
+                    title = stringResource(R.string.app_lock),
+                    description = stringResource(if (isAppLockEnabled) R.string.app_lock_status_on else R.string.app_lock_status_off),
+                    onClick = onNavigateToAppLockSettings
+                )
+            }
+
+            SectionTitle(stringResource(R.string.data_management_title))
+            SettingsCard {
+                NavigationRow(
+                    icon = Icons.Default.CloudUpload,
+                    title = stringResource(R.string.backup_restore_row_title),
+                    description = stringResource(R.string.backup_restore_row_desc),
+                    onClick = onNavigateToBackup
+                )
                 Text(
-                    stringResource(R.string.theme_mode_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = stringResource(R.string.google_drive_backup_tip),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 56.dp, end = 16.dp, bottom = 16.dp)
                 )
+            }
 
-                Spacer(modifier = Modifier.padding(vertical = 4.dp))
-
-                val themeChipColors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    labelColor = MaterialTheme.colorScheme.onSurface
+            SectionTitle(stringResource(R.string.support_section_title))
+            SettingsCard {
+                NavigationRow(
+                    icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    title = stringResource(R.string.help_center_row_title),
+                    description = stringResource(R.string.help_center_row_desc),
+                    onClick = onNavigateToHelpCenter
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    FilterChip(
-                        selected = themeMode == ThemeMode.LIGHT,
-                        onClick = { viewModel.setThemeMode(ThemeMode.LIGHT) },
-                        label = { Text(stringResource(R.string.theme_light)) },
-                        colors = themeChipColors,
-                        modifier = Modifier.weight(1f)
-                    )
-                    FilterChip(
-                        selected = themeMode == ThemeMode.DARK,
-                        onClick = { viewModel.setThemeMode(ThemeMode.DARK) },
-                        label = { Text(stringResource(R.string.theme_dark)) },
-                        colors = themeChipColors,
-                        modifier = Modifier.weight(1f)
-                    )
-                    FilterChip(
-                        selected = themeMode == ThemeMode.AMOLED,
-                        onClick = { viewModel.setThemeMode(ThemeMode.AMOLED) },
-                        label = { Text(stringResource(R.string.theme_amoled)) },
-                        colors = themeChipColors,
-                        modifier = Modifier.weight(1f)
-                    )
+                RowDivider()
+                // Hakkında, ADR-016 ile kaldırılan ana ekranın üst çubuğundan buraya taşındı.
+                NavigationRow(
+                    icon = Icons.Default.Info,
+                    title = stringResource(R.string.about),
+                    description = stringResource(R.string.about_row_desc),
+                    onClick = onNavigateToAbout
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 8.dp, start = 4.dp).semantics { heading() }
+    )
+}
+
+@Composable
+private fun SettingsCard(content: @Composable () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = contentCardColors(),
+        border = contentCardBorder()
+    ) { content() }
+}
+
+@Composable
+private fun RowDivider() {
+    HorizontalDivider(modifier = Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+/** Simge, başlık (bölüm başlığıyla aynıysa yok) ve açıklama; satır içi ayarların (tema, zaman dilimleri) başlığı. */
+@Composable
+private fun RowHeader(icon: ImageVector, title: String?, description: String) {
+    Row(verticalAlignment = Alignment.Top) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        Spacer(modifier = Modifier.width(16.dp))
+        Column {
+            title?.let { Text(it, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold) }
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * Başka bir ekrana açılan ayar satırı: satırın tamamı dokunulabilir, sağda ok. Ekran okuyucu
+ * başlığı ve açıklamayı tek seferde okur.
+ */
+@Composable
+private fun NavigationRow(
+    icon: ImageVector,
+    title: String,
+    description: String,
+    value: String? = null,
+    onClick: () -> Unit
+) {
+    Surface(onClick = onClick, color = Color.Transparent, shape = RoundedCornerShape(16.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                value?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
-            
-            Spacer(modifier = Modifier.padding(vertical = 12.dp))
-
-            // Language Picker
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.language), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.language_desc), 
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                
-                var expanded by remember { mutableStateOf(false) }
-                val currentLocales = AppCompatDelegate.getApplicationLocales()
-                // Kullanıcı elle bir dil seçmediyse (uygulama sistem diline göre
-                // otomatik açılıyorsa) bu liste boş döner — bu durumda butonda
-                // sanki "Türkçe seçili" gibi yanıltıcı bir isim göstermek yerine
-                // sistem dilini takip ettiğimizi belirten nötr bir etiket gösterilir.
-                val currentLangName = when {
-                    currentLocales.isEmpty -> stringResource(R.string.language_system_default)
-                    currentLocales.toLanguageTags().contains("en") -> "English"
-                    else -> "Türkçe"
-                }
-
-                Box {
-                    Button(
-                        onClick = { expanded = true },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.secondary
-                        )
-                    ) {
-                        Text(currentLangName)
-                    }
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.language_system_default)) },
-                            onClick = {
-                                expanded = false
-                                AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Türkçe") },
-                            onClick = {
-                                expanded = false
-                                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("tr"))
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("English") },
-                            onClick = {
-                                expanded = false
-                                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"))
-                            }
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.padding(vertical = 12.dp))
-
-            Text(
-                text = stringResource(R.string.notifications_section_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp)
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.notification_settings_row_title), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.notification_settings_row_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+/** Dil seçimi: satıra dokununca seçenekler açılır; seçili dil açıklamanın altında yazar. */
+@Composable
+private fun LanguageRow() {
+    var expanded by remember { mutableStateOf(false) }
+    val currentLocales = AppCompatDelegate.getApplicationLocales()
+    // Kullanıcı elle bir dil seçmediyse (uygulama sistem diline göre açılıyorsa) liste boş döner;
+    // bu durumda "Türkçe seçili" gibi yanıltıcı bir ad yerine sistem dilini izlediğimiz yazar.
+    val currentLangName = when {
+        currentLocales.isEmpty -> stringResource(R.string.language_system_default)
+        currentLocales.toLanguageTags().contains("en") -> "English"
+        else -> "Türkçe"
+    }
+    Box {
+        NavigationRow(
+            icon = Icons.Default.Language,
+            title = stringResource(R.string.language),
+            description = stringResource(R.string.language_desc),
+            value = currentLangName,
+            onClick = { expanded = true }
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.language_system_default)) },
+                onClick = {
+                    expanded = false
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
                 }
-
-                val onNavigateToNotificationSettingsDesc = stringResource(R.string.manage_target_desc, stringResource(R.string.notification_settings_row_title))
-                Button(
-                    onClick = onNavigateToNotificationSettings,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Text(
-                        stringResource(R.string.manage_button),
-                        // Ekran okuyucu yalnızca "Yönet" demesin; neyin yönetildiğini de söylesin.
-                        modifier = Modifier.clearAndSetSemantics { contentDescription = onNavigateToNotificationSettingsDesc }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.padding(vertical = 12.dp))
-
-            Text(
-                text = stringResource(R.string.timeline_slots_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp)
             )
-            Text(
-                stringResource(R.string.timeline_slots_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            DropdownMenuItem(
+                text = { Text("Türkçe") },
+                onClick = {
+                    expanded = false
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("tr"))
+                }
             )
-
-            Spacer(modifier = Modifier.padding(vertical = 8.dp))
-            TimelineSlotDropdown(
-                label = stringResource(R.string.morning_start_label),
-                selectedHour = timelineSlotBounds.morningStartHour,
-                options = TimelinePreferences.MORNING_START_OPTIONS,
-                onSelect = viewModel::setMorningStartHour
+            DropdownMenuItem(
+                text = { Text("English") },
+                onClick = {
+                    expanded = false
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"))
+                }
             )
-            Spacer(modifier = Modifier.padding(vertical = 6.dp))
-            TimelineSlotDropdown(
-                label = stringResource(R.string.afternoon_start_label),
-                selectedHour = timelineSlotBounds.afternoonStartHour,
-                options = TimelinePreferences.AFTERNOON_START_OPTIONS,
-                onSelect = viewModel::setAfternoonStartHour
-            )
-            Spacer(modifier = Modifier.padding(vertical = 6.dp))
-            TimelineSlotDropdown(
-                label = stringResource(R.string.evening_start_label),
-                selectedHour = timelineSlotBounds.eveningStartHour,
-                options = TimelinePreferences.EVENING_START_OPTIONS,
-                onSelect = viewModel::setEveningStartHour
-            )
-
-            Spacer(modifier = Modifier.padding(vertical = 12.dp))
-
-            Text(
-                text = stringResource(R.string.security),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.app_lock), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(
-                            if (isAppLockEnabled) R.string.app_lock_status_on
-                            else R.string.app_lock_status_off
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                val onNavigateToAppLockSettingsDesc = stringResource(R.string.manage_target_desc, stringResource(R.string.app_lock))
-                Button(
-                    onClick = onNavigateToAppLockSettings,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Text(
-                        stringResource(R.string.app_lock_manage),
-                        // Ekran okuyucu yalnızca "Yönet" demesin; neyin yönetildiğini de söylesin.
-                        modifier = Modifier.clearAndSetSemantics { contentDescription = onNavigateToAppLockSettingsDesc }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.padding(vertical = 12.dp))
-
-            Text(
-                text = stringResource(R.string.data_management_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.backup_restore_row_title), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.backup_restore_row_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                val onNavigateToBackupDesc = stringResource(R.string.manage_target_desc, stringResource(R.string.backup_restore_row_title))
-                Button(
-                    onClick = onNavigateToBackup,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Text(
-                        stringResource(R.string.manage_button),
-                        // Ekran okuyucu yalnızca "Yönet" demesin; neyin yönetildiğini de söylesin.
-                        modifier = Modifier.clearAndSetSemantics { contentDescription = onNavigateToBackupDesc }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.padding(vertical = 8.dp))
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-            ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CloudUpload,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = stringResource(R.string.google_drive_backup_tip),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.padding(vertical = 12.dp))
-
-            Text(
-                text = stringResource(R.string.support_section_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.help_center_row_title), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.help_center_row_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                val onNavigateToHelpCenterDesc = stringResource(R.string.view_target_desc, stringResource(R.string.help_center_row_title))
-                Button(
-                    onClick = onNavigateToHelpCenter,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Icon(imageVector = Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.view_button),
-                        // Ekran okuyucu yalnızca "Yönet" demesin; neyin yönetildiğini de söylesin.
-                        modifier = Modifier.clearAndSetSemantics { contentDescription = onNavigateToHelpCenterDesc }
-                    )
-                }
-            }
-
-            // Hakkında, ADR-016 ile kaldırılan ana ekranın üst çubuğundan buraya taşındı.
-            Spacer(modifier = Modifier.padding(vertical = 8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.about), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.about_row_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                val onNavigateToAboutDesc = stringResource(R.string.view_target_desc, stringResource(R.string.about))
-                Button(
-                    onClick = onNavigateToAbout,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Icon(imageVector = Icons.Default.Info, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.view_button),
-                        modifier = Modifier.clearAndSetSemantics { contentDescription = onNavigateToAboutDesc }
-                    )
-                }
-            }
         }
     }
 }

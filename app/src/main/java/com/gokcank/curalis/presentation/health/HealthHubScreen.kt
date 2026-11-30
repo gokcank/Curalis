@@ -33,6 +33,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.gokcank.curalis.presentation.vital.displayNameRes
+import com.gokcank.curalis.presentation.vital.valueText
+import java.text.DateFormat
+import java.util.Date
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -64,8 +72,11 @@ fun HealthHubScreen(
     onNavigateToDailyNotes: () -> Unit,
     onNavigateToAppointments: () -> Unit,
     onNavigateToDoctors: () -> Unit,
-    onNavigateToSettings: () -> Unit
+    onNavigateToSettings: () -> Unit,
+    viewModel: HealthHubViewModel = hiltViewModel()
 ) {
+    val nextAppointment by viewModel.nextAppointment.collectAsState()
+    val latestVital by viewModel.latestVital.collectAsState()
     val sections = listOf(
         HealthSection(R.string.dashboard_title_vitals, R.string.health_vitals_desc, Icons.Default.Favorite, SectionAccentVitals, onNavigateToVitals),
         HealthSection(R.string.dashboard_title_symptoms, R.string.health_symptoms_desc, Icons.Default.Sick, SectionAccentSymptoms, onNavigateToSymptoms),
@@ -93,8 +104,30 @@ fun HealthHubScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Özet: yalnızca kayıt varsa görünür; dokununca ilgili liste açılır.
+            nextAppointment?.let { appointment ->
+                SummaryCard(
+                    label = stringResource(R.string.health_next_appointment),
+                    title = appointment.title,
+                    detail = dateTimeText(appointment.timeInMillis),
+                    icon = Icons.Default.DateRange,
+                    accent = SectionAccentAppointments,
+                    onClick = onNavigateToAppointments
+                )
+            }
+            latestVital?.let { vital ->
+                SummaryCard(
+                    label = stringResource(R.string.health_last_measurement),
+                    title = "${stringResource(vital.type.displayNameRes())}: ${vital.valueText()}",
+                    detail = dateTimeText(vital.timeInMillis),
+                    icon = Icons.Default.Favorite,
+                    accent = SectionAccentVitals,
+                    onClick = onNavigateToVitals
+                )
+            }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -157,6 +190,58 @@ private fun HealthSectionRow(section: HealthSection) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun dateTimeText(millis: Long): String {
+    val format = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
+    return format.format(Date(millis))
+}
+
+/** Özet kartı: küçük başlık, kaydın kendisi ve tarihi; satırın tamamı dokunulabilir. */
+@Composable
+private fun SummaryCard(
+    label: String,
+    title: String,
+    detail: String,
+    icon: ImageVector,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = contentCardColors(),
+        border = contentCardBorder()
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Surface(shape = CircleShape, color = accent.copy(alpha = 0.14f), modifier = Modifier.size(40.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = accent
+                )
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,

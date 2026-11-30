@@ -158,16 +158,12 @@ fun EmergencyContactItem(
                 Text(
                     text = contact.name,
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
                 )
                 if (!contact.relationship.isNullOrBlank()) {
                     Text(
                         text = contact.relationship,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
