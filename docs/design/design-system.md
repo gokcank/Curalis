@@ -182,6 +182,12 @@ Every semantic color must have a defined purpose.
 
 Color must never be the only way information is communicated.
 
+Deliberate exception: each section (medications, doctors, appointments, measurements, symptoms, notes) has an
+identity color, and each medication has its own color. They are used as accents — icons, chips, the selected tab,
+the add button, small headers — never as full-color tiles or header cards (ADR-016). In the light theme every screen
+draws the section gradient (light blue → light mint → light cream) fixed to the screen, with white cards that have a
+thin outline border. Dark and AMOLED use a flat background.
+
 ---
 
 # Typography Philosophy
@@ -655,7 +661,7 @@ Avoid unnecessary symbolism.
 
 ### Medication Shapes
 
-A medication is shown with its own color and a shape icon in the medication list, the daily timeline, the home screen, the adherence calendar and analytics. The user picks the shape in the add/edit form, next to the color: round tablet, oval tablet, capsule, drop, bottle, syringe, tube, inhaler, patch, sachet. Without a choice the shape follows the medication form (for example syrup → bottle, drops → drop), so existing medications need no change.
+A medication is shown with its own color and a shape icon in the medication list, the Today screen, the adherence calendar and analytics. The user picks the shape in the add/edit form, next to the color: round tablet, oval tablet, capsule, drop, bottle, syringe, tube, inhaler, patch, sachet. Without a choice the shape follows the medication form (for example syrup → bottle, drops → drop), so existing medications need no change.
 
 The shape icons are original, drawn for this app on the same 24×24 grid as the Material Filled family and in a single color; gaps (score lines, labels, windows) are cut out so they stay readable in one color. Each shape has a text label for screen readers. Keep them recognizable at 20–24 dp and avoid shapes that read as other symbols (a plain circle with a horizontal bar reads as "no entry").
 
@@ -903,6 +909,9 @@ Guidelines:
 - Avoid nested navigation.
 - Keep labels visible.
 - Prefer five or fewer destinations.
+
+Curalis uses four: Bugün, İlaçlar, Geçmiş, Sağlık (ADR-016). The bar is shown only on these four screens; in the
+light theme it is slightly translucent in the gradient's bottom color.
 
 Navigation should remain stable throughout the application.
 

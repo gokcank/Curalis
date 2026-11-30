@@ -52,16 +52,15 @@ Avoid deep navigation hierarchies.
 
 The application should expose only the most important sections through primary navigation.
 
-Candidate sections include:
+Primary navigation is a bottom bar with four tabs, labels always visible (ADR-016):
 
-- Home
-- Medications
-- Reminders
-- Inventory
-- History
-- Settings
+- **Bugün (Today):** the day's doses. The app opens here.
+- **İlaçlar (Medications):** the medication list and each medication's own page.
+- **Geçmiş (History):** adherence calendar, analytics and the PDF report.
+- **Sağlık (Health):** measurements, symptoms, daily notes, appointments and doctors.
 
-The final navigation structure may evolve with user testing.
+Settings is an icon in the top bar of the tab screens; About is inside Settings. The bar shows only on the four tab
+screens; forms, detail pages and settings hide it. Each tab keeps its own back stack.
 
 ---
 
@@ -73,19 +72,17 @@ Avoid mixing unrelated workflows on the same screen.
 
 ---
 
-# Home Screen
+# Today Screen
 
-The Home screen acts as the user's dashboard.
+There is no separate home hub (ADR-016). The Today tab is the first screen.
 
-It should prioritize today's information rather than all available information.
+It should prioritize today's information rather than all available information:
 
-Examples include:
-
-- Upcoming reminders
-- Missed reminders
-- Low inventory
-- Active treatments
-- Quick actions
+- Warnings that need action (reminder problems, time-zone change)
+- A short summary: doses taken today and adherence
+- The next dose, with one-tap "take" and "snooze"
+- Today's doses as compact rows grouped by time of day; tapping a dose opens its actions
+- Today's appointment, if any
 
 ---
 
