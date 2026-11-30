@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,9 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +50,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,10 +60,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.gokcank.curalis.R
 import com.gokcank.curalis.core.theme.LocalCuralisColors
 import com.gokcank.curalis.presentation.components.EmptyState
-import com.gokcank.curalis.presentation.components.PdfReportButton
-import androidx.compose.material.icons.filled.Settings
+import com.gokcank.curalis.presentation.components.MedicationBadge
 import com.gokcank.curalis.presentation.components.ReminderStateBadge
-import com.gokcank.curalis.presentation.components.icon
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -70,80 +69,49 @@ import java.time.format.TextStyle
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Geçmiş sekmesinin "Takvim" bölümü (ADR-016): ay takvimi ve seçilen günün dozları. Takvim ve
+ * gün listesi birlikte kayar; büyük yazıda da günün dozlarına ulaşılabilir.
+ */
 @Composable
-fun AdherenceCalendarScreen(
-    onNavigateToAnalytics: () -> Unit,
-    onNavigateToSettings: () -> Unit,
-    viewModel: AdherenceCalendarViewModel = hiltViewModel()
-) {
-    val medicationsMap by viewModel.medicationsMap.collectAsState()
+fun CalendarTab(viewModel: AdherenceCalendarViewModel = hiltViewModel()) {
     val currentYearMonth by viewModel.currentYearMonth.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val dayStatusMap by viewModel.dayStatusMap.collectAsState()
     val selectedDayReminders by viewModel.selectedDayReminders.collectAsState()
+    val displayLocale = LocalConfiguration.current.locales[0]
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.tab_history),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(vertical = 8.dp)
+    ) {
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = contentCardColors(),
+                border = contentCardBorder()
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                    MonthNavigationHeader(
+                        currentYearMonth = currentYearMonth,
+                        onPreviousMonth = viewModel::previousMonth,
+                        onNextMonth = viewModel::nextMonth
                     )
-                },
-                actions = {
-                    IconButton(onClick = onNavigateToAnalytics) {
-                        Icon(
-                            imageVector = Icons.Default.BarChart,
-                            contentDescription = stringResource(R.string.analytics_content_desc)
-                        )
-                    }
-                    // PDF rapor ADR-016 ile kaldırılan ana ekrandan buraya taşındı.
-                    PdfReportButton(medications = medicationsMap.values.toList())
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
-                    }
-                },
-                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-            )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    DaysOfWeekHeader()
+                    Spacer(modifier = Modifier.height(6.dp))
+                    CalendarGrid(
+                        currentYearMonth = currentYearMonth,
+                        selectedDate = selectedDate,
+                        dayStatusMap = dayStatusMap,
+                        onDateSelected = viewModel::onDateSelected
+                    )
+                }
+            }
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // 1. Month Navigation Header
-            MonthNavigationHeader(
-                currentYearMonth = currentYearMonth,
-                onPreviousMonth = viewModel::previousMonth,
-                onNextMonth = viewModel::nextMonth
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // 2. Day of Week Header
-            DaysOfWeekHeader()
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // 3. 7-Column Calendar Grid
-            CalendarGrid(
-                currentYearMonth = currentYearMonth,
-                selectedDate = selectedDate,
-                dayStatusMap = dayStatusMap,
-                onDateSelected = viewModel::onDateSelected
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // 4. Selected Day Dosage History Section
-            val displayLocale = LocalConfiguration.current.locales[0]
+        item {
             Text(
                 text = stringResource(
                     R.string.selected_day_dose_records_header,
@@ -151,26 +119,22 @@ fun AdherenceCalendarScreen(
                     selectedDate.month.getDisplayName(TextStyle.FULL, displayLocale),
                     selectedDate.year
                 ),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 8.dp).semantics { heading() }
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (selectedDayReminders.isEmpty()) {
+        }
+        if (selectedDayReminders.isEmpty()) {
+            item {
                 EmptyState(
                     icon = Icons.Default.EventBusy,
                     title = stringResource(R.string.no_dose_records_title),
                     description = stringResource(R.string.no_dose_records_desc)
                 )
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(selectedDayReminders) { item ->
-                        DailyReminderCard(item = item)
-                    }
-                }
+            }
+        } else {
+            items(selectedDayReminders, key = { it.reminder.id }) { item ->
+                DailyReminderCard(item = item)
             }
         }
     }
@@ -233,77 +197,32 @@ fun CalendarGrid(
     onDateSelected: (LocalDate) -> Unit
 ) {
     val firstDayOfMonth = LocalDate.of(currentYearMonth.year, currentYearMonth.monthValue, 1)
-    val firstDayOfWeek = firstDayOfMonth.dayOfWeek.value // 1=Mon, 7=Sun
-    val paddingDays = firstDayOfWeek - 1
-    val totalDays = currentYearMonth.lengthOfMonth()
-
+    val paddingDays = firstDayOfMonth.dayOfWeek.value - 1 // 1=Pzt, 7=Paz
     val gridItems = mutableListOf<LocalDate?>()
-    for (i in 0 until paddingDays) {
-        gridItems.add(null)
-    }
-    for (day in 1..totalDays) {
+    repeat(paddingDays) { gridItems.add(null) }
+    for (day in 1..currentYearMonth.lengthOfMonth()) {
         gridItems.add(LocalDate.of(currentYearMonth.year, currentYearMonth.monthValue, day))
     }
+    while (gridItems.size % 7 != 0) gridItems.add(null)
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(7),
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        items(gridItems) { date ->
-            if (date == null) {
-                Spacer(modifier = Modifier.aspectRatio(1f))
-            } else {
-                val status = dayStatusMap[date] ?: DayAdherenceStatus.FUTURE
-                val isSelected = date == selectedDate
-                val semantic = LocalCuralisColors.current
-
-                // Renk tek başına bilgi taşımaz (design-system.md "Color Independence"):
-                // her durum ayrıca bir işaret ve içerik açıklamasıyla birlikte gelir.
-                val (bgColor, textColor) = when (status) {
-                    DayAdherenceStatus.PERFECT -> semantic.successContainer to semantic.onSuccessContainer
-                    DayAdherenceStatus.PARTIAL -> semantic.warningContainer to semantic.onWarningContainer
-                    DayAdherenceStatus.MISSED -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
-                    DayAdherenceStatus.NO_DOSES -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-                    DayAdherenceStatus.FUTURE -> Color.Transparent to MaterialTheme.colorScheme.onSurfaceVariant
-                }
-
-                val statusDescription = when (status) {
-                    DayAdherenceStatus.PERFECT -> stringResource(R.string.day_status_all_taken)
-                    DayAdherenceStatus.PARTIAL -> stringResource(R.string.day_status_partial)
-                    DayAdherenceStatus.MISSED -> stringResource(R.string.day_status_missed)
-                    DayAdherenceStatus.NO_DOSES -> stringResource(R.string.day_status_no_doses)
-                    DayAdherenceStatus.FUTURE -> stringResource(R.string.day_status_future)
-                }
-                val dayContentDescription = stringResource(R.string.calendar_day_content_desc, date.dayOfMonth, statusDescription)
-
-                Box(
-                    modifier = Modifier
-                        .aspectRatio(1f)
-                        .background(
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else bgColor,
-                            shape = CircleShape
-                        )
-                        .then(
-                            if (status == DayAdherenceStatus.FUTURE && !isSelected) {
-                                Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                            } else Modifier
-                        )
-                        .clickable { onDateSelected(date) }
-                        // Gün sayısı açıklamada zaten var; içteki sayı ayrıca okunmasın.
-                        // Seçili gün "seçili" olarak duyulur.
-                        .clearAndSetSemantics {
-                            contentDescription = dayContentDescription
-                            selected = isSelected
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = date.dayOfMonth.toString(),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal),
-                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else textColor
-                    )
+    // Haftalar satır satır çizilir (tembel ızgara değil): takvim, günün dozlarıyla aynı kayan
+    // listenin içinde durabilsin.
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        gridItems.chunked(7).forEach { week ->
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                week.forEach { date ->
+                    Box(modifier = Modifier.weight(1f)) {
+                        if (date == null) {
+                            Spacer(modifier = Modifier.aspectRatio(1f))
+                        } else {
+                            CalendarDay(
+                                date = date,
+                                status = dayStatusMap[date] ?: DayAdherenceStatus.FUTURE,
+                                isSelected = date == selectedDate,
+                                onClick = { onDateSelected(date) }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -311,60 +230,90 @@ fun CalendarGrid(
 }
 
 @Composable
+private fun CalendarDay(date: LocalDate, status: DayAdherenceStatus, isSelected: Boolean, onClick: () -> Unit) {
+    val semantic = LocalCuralisColors.current
+    // Renk tek başına bilgi taşımaz (design-system.md "Color Independence"):
+    // her durum ayrıca bir işaret ve içerik açıklamasıyla birlikte gelir.
+    val (bgColor, textColor) = when (status) {
+        DayAdherenceStatus.PERFECT -> semantic.successContainer to semantic.onSuccessContainer
+        DayAdherenceStatus.PARTIAL -> semantic.warningContainer to semantic.onWarningContainer
+        DayAdherenceStatus.MISSED -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+        DayAdherenceStatus.NO_DOSES -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+        DayAdherenceStatus.FUTURE -> Color.Transparent to MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val statusDescription = when (status) {
+        DayAdherenceStatus.PERFECT -> stringResource(R.string.day_status_all_taken)
+        DayAdherenceStatus.PARTIAL -> stringResource(R.string.day_status_partial)
+        DayAdherenceStatus.MISSED -> stringResource(R.string.day_status_missed)
+        DayAdherenceStatus.NO_DOSES -> stringResource(R.string.day_status_no_doses)
+        DayAdherenceStatus.FUTURE -> stringResource(R.string.day_status_future)
+    }
+    val dayContentDescription = stringResource(R.string.calendar_day_content_desc, date.dayOfMonth, statusDescription)
+    Box(
+        modifier = Modifier
+            .aspectRatio(1f)
+            .background(
+                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else bgColor,
+                shape = CircleShape
+            )
+            .then(
+                if (status == DayAdherenceStatus.FUTURE && !isSelected) {
+                    Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                } else Modifier
+            )
+            .clickable(onClick = onClick)
+            // Gün sayısı açıklamada zaten var; içteki sayı ayrıca okunmasın.
+            // Seçili gün "seçili" olarak duyulur.
+            .clearAndSetSemantics {
+                contentDescription = dayContentDescription
+                selected = isSelected
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = date.dayOfMonth.toString(),
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal),
+            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else textColor
+        )
+    }
+}
+
+/**
+ * Seçilen günün bir dozu, Bugün ekranındaki satırlarla aynı düzende: ilacın rengi ve şekli, adı,
+ * saati ve durumu. Ekran okuyucu satırı tek seferde okur.
+ */
+@Composable
 fun DailyReminderCard(item: DailyReminderItem) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        shape = RoundedCornerShape(16.dp),
         colors = contentCardColors(), border = contentCardBorder()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .heightIn(min = 64.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = item.medicationShape.icon(),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = item.medicationName,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
-                    val formattedTime = timeFormat.format(Date(item.reminder.timeInMillis))
-                    val dosageSuffix = item.dosageInfo.takeIf { it.isNotBlank() }?.let { " • $it" } ?: ""
-                    Text(
-                        text = "Saat $formattedTime$dosageSuffix",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            MedicationBadge(medication = item.medication, size = 40)
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.medicationName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
+                val formattedTime = timeFormat.format(Date(item.reminder.timeInMillis))
+                val dosageSuffix = item.dosageInfo.takeIf { it.isNotBlank() }?.let { " • $it" } ?: ""
+                Text(
+                    text = stringResource(R.string.time_at_label, formattedTime, dosageSuffix),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-
             Spacer(modifier = Modifier.width(8.dp))
-
             ReminderStateBadge(state = item.reminder.state, isLate = item.isLate)
         }
     }

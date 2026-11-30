@@ -56,7 +56,7 @@ Primary navigation is a bottom bar with four tabs, labels always visible (ADR-01
 
 - **Bugün (Today):** the day's doses. The app opens here.
 - **İlaçlar (Medications):** the medication list and each medication's own page.
-- **Geçmiş (History):** adherence calendar, analytics and the PDF report.
+- **Geçmiş (History):** adherence calendar and statistics on one screen, and the PDF report.
 - **Sağlık (Health):** measurements, symptoms, daily notes, appointments and doctors.
 
 Settings is an icon in the top bar of the tab screens; About is inside Settings. The bar shows only on the four tab
@@ -135,6 +135,10 @@ Users should immediately understand:
 History should provide chronological insight.
 
 Historical information must remain read-only unless correction workflows exist.
+
+The History tab holds the calendar and the statistics on one screen, switched by a "Takvim | İstatistik" control at
+the top (ADR-016); the PDF report is in its top bar. In the calendar, the month and the selected day's doses scroll
+together; the day's doses use the same compact rows as the Today screen (color and shape, name, time, state).
 
 ---
 

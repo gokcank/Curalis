@@ -389,7 +389,6 @@
     <string name="view_button">Görüntüle</string>
 
     <!-- Uyum Analizleri -->
-    <string name="adherence_analytics_title">İlaç Uyum Analizleri</string>
     <string name="weekly_adherence_title">Haftalık Uyum</string>
     <string name="last_7_days">Son 7 Gün</string>
     <string name="monthly_adherence_title">Aylık Uyum</string>
@@ -518,7 +517,6 @@
     <string name="no_past_appointments_desc">Zamanı geçmiş bir randevunuz henüz yok.</string>
 
     <!-- Uyum Takvimi -->
-    <string name="analytics_content_desc">Analizler</string>
     <string name="selected_day_dose_records_header">%1$d %2$s %3$d — Doz Kayıtları</string>
     <string name="no_dose_records_title">Bu gün için doz kaydı yok</string>
     <string name="no_dose_records_desc">Seçtiğiniz tarihte planlanmış bir ilaç dozu bulunmuyor. Başka bir gün seçebilirsiniz.</string>
@@ -998,6 +996,8 @@
     <string name="tab_medications">İlaçlar</string>
     <string name="tab_history">Geçmiş</string>
     <string name="tab_health">Sağlık</string>
+    <string name="history_calendar">Takvim</string>
+    <string name="history_statistics">İstatistik</string>
     <!-- İlaç sayfası (ADR-016) -->
     <string name="medication_detail_title">İlaç</string>
     <string name="medication_open_detail">İlaç sayfasını aç</string>

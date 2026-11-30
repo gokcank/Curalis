@@ -263,8 +263,7 @@ fun NavGraph(
 
                 // Calendar, Timeline & Analytics
                 composable(route = Screen.Calendar.route) {
-                    com.gokcank.curalis.presentation.calendar.AdherenceCalendarScreen(
-                        onNavigateToAnalytics = { navController.navigate(Screen.Analytics.route) },
+                    com.gokcank.curalis.presentation.history.HistoryScreen(
                         onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
                     )
                 }
@@ -285,12 +284,6 @@ fun NavGraph(
                         onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
                     )
                 }
-                composable(route = Screen.Analytics.route) {
-                    com.gokcank.curalis.presentation.analytics.AdherenceAnalyticsScreen(
-                        onNavigateBack = { navController.popBackStack() }
-                    )
-                }
-
                 // Symptoms
                 composable(route = Screen.SymptomList.route) {
                     com.gokcank.curalis.presentation.symptom.SymptomListScreen(

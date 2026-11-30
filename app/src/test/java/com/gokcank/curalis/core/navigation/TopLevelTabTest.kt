@@ -29,7 +29,7 @@ class TopLevelTabTest {
         listOf(
             Screen.Settings.route,
             Screen.AddEditMedication.route,
-            Screen.Analytics.route,
+            Screen.MedicationDetail.route,
             Screen.VitalList.route,
             Screen.Backup.route,
             null

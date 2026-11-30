@@ -387,7 +387,6 @@
     <string name="view_button">View</string>
 
     <!-- Adherence Analytics -->
-    <string name="adherence_analytics_title">Medication Adherence Analytics</string>
     <string name="weekly_adherence_title">Weekly Adherence</string>
     <string name="last_7_days">Last 7 Days</string>
     <string name="monthly_adherence_title">Monthly Adherence</string>
@@ -516,7 +515,6 @@
     <string name="no_past_appointments_desc">You don\'t have any past appointments yet.</string>
 
     <!-- Adherence Calendar -->
-    <string name="analytics_content_desc">Analytics</string>
     <string name="selected_day_dose_records_header">%1$d %2$s %3$d — Dose Records</string>
     <string name="no_dose_records_title">No dose records for this day</string>
     <string name="no_dose_records_desc">There is no scheduled medication dose on the date you selected. You can choose another day.</string>
@@ -995,6 +993,8 @@
     <string name="tab_medications">Medications</string>
     <string name="tab_history">History</string>
     <string name="tab_health">Health</string>
+    <string name="history_calendar">Calendar</string>
+    <string name="history_statistics">Statistics</string>
     <!-- İlaç sayfası (ADR-016) -->
     <string name="medication_detail_title">Medication</string>
     <string name="medication_open_detail">Open medication page</string>

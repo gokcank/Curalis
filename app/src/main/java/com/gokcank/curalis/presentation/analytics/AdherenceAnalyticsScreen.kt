@@ -4,6 +4,7 @@ import com.gokcank.curalis.core.theme.contentCardBorder
 import com.gokcank.curalis.core.theme.contentCardColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,158 +53,129 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.gokcank.curalis.R
 import com.gokcank.curalis.core.theme.LocalCuralisColors
 import com.gokcank.curalis.presentation.components.EmptyState
-import com.gokcank.curalis.presentation.components.shapeIcon
+import com.gokcank.curalis.presentation.components.MedicationBadge
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Geçmiş sekmesinin "İstatistik" bölümü (ADR-016): uyum yüzdeleri, trend, haftalık sayılar, ilaç bazlı uyum. */
 @Composable
-fun AdherenceAnalyticsScreen(
-    onNavigateBack: () -> Unit,
-    viewModel: AdherenceAnalyticsViewModel = hiltViewModel()
-) {
+fun StatisticsTab(viewModel: AdherenceAnalyticsViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsState()
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.adherence_analytics_title),
-                        fontWeight = FontWeight.Bold,
+    if (uiState.isLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+    } else {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // 1. Uyum Oranı Özet Kartları (Haftalık & Aylık)
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    AdherencePercentageCard(
+                        title = stringResource(R.string.weekly_adherence_title),
+                        percentage = uiState.weeklyAdherenceRate,
+                        subtitle = stringResource(R.string.last_7_days),
+                        modifier = Modifier.weight(1f),
                         color = MaterialTheme.colorScheme.primary
                     )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    AdherencePercentageCard(
+                        title = stringResource(R.string.monthly_adherence_title),
+                        percentage = uiState.monthlyAdherenceRate,
+                        subtitle = stringResource(R.string.last_30_days),
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
                 }
-            )
-        }
-    ) { padding ->
-        if (uiState.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                // 1. Uyum Oranı Özet Kartları (Haftalık & Aylık)
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        AdherencePercentageCard(
-                            title = stringResource(R.string.weekly_adherence_title),
-                            percentage = uiState.weeklyAdherenceRate,
-                            subtitle = stringResource(R.string.last_7_days),
-                            modifier = Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        AdherencePercentageCard(
-                            title = stringResource(R.string.monthly_adherence_title),
-                            percentage = uiState.monthlyAdherenceRate,
-                            subtitle = stringResource(R.string.last_30_days),
-                            modifier = Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.tertiary
-                        )
-                    }
-                }
 
-                // 1.5 Haftalık Uyum Trendi
-                if (uiState.weeklyTrend.count { it.percentage != null } >= 2) {
-                    item {
+            // 1.5 Haftalık Uyum Trendi
+            if (uiState.weeklyTrend.count { it.percentage != null } >= 2) {
+                item {
+                    Text(
+                        text = stringResource(R.string.adherence_trend_title),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                }
+                item {
+                    AdherenceTrendChart(points = uiState.weeklyTrend)
+                }
+            }
+
+            // 2. Haftalık Doz Detay Sayacı
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = contentCardColors(), border = contentCardBorder()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         Text(
-                            text = stringResource(R.string.adherence_trend_title),
+                            text = stringResource(R.string.weekly_dose_stats_title),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                         )
-                    }
-                    item {
-                        AdherenceTrendChart(points = uiState.weeklyTrend)
-                    }
-                }
-
-                // 2. Haftalık Doz Detay Sayacı
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = contentCardColors(), border = contentCardBorder()
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = stringResource(R.string.weekly_dose_stats_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceAround
+                        ) {
+                            StatBadge(
+                                label = stringResource(R.string.total_dose_label),
+                                value = uiState.totalWeeklyDoses.toString(),
+                                icon = Icons.Default.DateRange,
+                                tint = MaterialTheme.colorScheme.primary
                             )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceAround
-                            ) {
-                                StatBadge(
-                                    label = stringResource(R.string.total_dose_label),
-                                    value = uiState.totalWeeklyDoses.toString(),
-                                    icon = Icons.Default.DateRange,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                StatBadge(
-                                    label = stringResource(R.string.taken_label),
-                                    value = uiState.takenWeeklyDoses.toString(),
-                                    icon = Icons.Default.CheckCircle,
-                                    tint = LocalCuralisColors.current.success
-                                )
-                                StatBadge(
-                                    label = stringResource(R.string.not_taken_label),
-                                    value = uiState.missedWeeklyDoses.toString(),
-                                    // Kaçırılan doz bir uygulama hatası değil; Error rengi
-                                    // burada kullanılmaz (design-system.md).
-                                    icon = Icons.Default.Warning,
-                                    tint = if (uiState.missedWeeklyDoses > 0) {
-                                        LocalCuralisColors.current.warning
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                )
-                            }
+                            StatBadge(
+                                label = stringResource(R.string.taken_label),
+                                value = uiState.takenWeeklyDoses.toString(),
+                                icon = Icons.Default.CheckCircle,
+                                tint = LocalCuralisColors.current.success
+                            )
+                            StatBadge(
+                                label = stringResource(R.string.not_taken_label),
+                                value = uiState.missedWeeklyDoses.toString(),
+                                // Kaçırılan doz bir uygulama hatası değil; Error rengi
+                                // burada kullanılmaz (design-system.md).
+                                icon = Icons.Default.Warning,
+                                tint = if (uiState.missedWeeklyDoses > 0) {
+                                    LocalCuralisColors.current.warning
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                            )
                         }
                     }
                 }
+            }
 
-                // 3. İlaç Bazlı Uyum Dağılımı Başlığı
+            // 3. İlaç Bazlı Uyum Dağılımı Başlığı
+            item {
+                Text(
+                    text = stringResource(R.string.medication_adherence_breakdown_title),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+
+            if (uiState.medicationStats.isEmpty()) {
                 item {
-                    Text(
-                        text = stringResource(R.string.medication_adherence_breakdown_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.padding(top = 8.dp)
+                    EmptyState(
+                        icon = Icons.Default.BarChart,
+                        title = stringResource(R.string.no_analytics_data_title),
+                        description = stringResource(R.string.no_analytics_data_desc)
                     )
                 }
-
-                if (uiState.medicationStats.isEmpty()) {
-                    item {
-                        EmptyState(
-                            icon = Icons.Default.BarChart,
-                            title = stringResource(R.string.no_analytics_data_title),
-                            description = stringResource(R.string.no_analytics_data_desc)
-                        )
-                    }
-                } else {
-                    items(uiState.medicationStats) { stat ->
-                        MedicationStatCard(stat = stat)
-                    }
+            } else {
+                items(uiState.medicationStats) { stat ->
+                    MedicationStatCard(stat = stat)
                 }
             }
         }
@@ -295,11 +267,6 @@ fun StatBadge(
 
 @Composable
 fun MedicationStatCard(stat: MedicationStat) {
-    val fallbackColor = MaterialTheme.colorScheme.primary
-    val badgeColor = remember(stat.medication.colorHex, fallbackColor) {
-        runCatching { Color(android.graphics.Color.parseColor(stat.medication.colorHex)) }
-            .getOrDefault(fallbackColor)
-    }
     val semantic = LocalCuralisColors.current
     // Düşük uyum bir hata değil, dikkat çekilmesi gereken bir durumdur.
     val rateColor = when {
@@ -310,8 +277,8 @@ fun MedicationStatCard(stat: MedicationStat) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+        shape = RoundedCornerShape(16.dp),
+        colors = contentCardColors(), border = contentCardBorder()
     ) {
         Row(
             modifier = Modifier
@@ -319,20 +286,7 @@ fun MedicationStatCard(stat: MedicationStat) {
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                shape = CircleShape,
-                color = badgeColor,
-                modifier = Modifier.size(44.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = stat.medication.shapeIcon(),
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            }
+            MedicationBadge(medication = stat.medication, size = 44)
 
             Spacer(modifier = Modifier.width(12.dp))
 
@@ -345,9 +299,7 @@ fun MedicationStatCard(stat: MedicationStat) {
                     Text(
                         text = stat.medication.name,
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f, fill = false),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(

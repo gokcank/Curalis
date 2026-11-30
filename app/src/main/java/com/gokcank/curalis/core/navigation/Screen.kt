@@ -47,9 +47,9 @@ sealed class Screen(val route: String) {
     data object VitalList : Screen("vital_list_screen")
     data object AddEditVital : Screen("add_edit_vital_screen?vitalId={vitalId}")
     
+    /** Geçmiş sekmesinin kökü: takvim ve istatistik (ADR-016). */
     data object Calendar : Screen("calendar_screen")
     data object DailyTimeline : Screen("daily_timeline_screen")
-    data object Analytics : Screen("analytics_screen")
     data object StockHistoryList : Screen("stock_history_list_screen")
 
     data object SymptomList : Screen("symptom_list_screen")
