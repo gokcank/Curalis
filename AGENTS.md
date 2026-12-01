@@ -87,6 +87,20 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
   calendar days and button names are unverified. TalkBack 12.2 is installed on the test AVD (off), but driving it over
   adb was unreliable on 2026-12-01 (swipe gestures and key shortcuts ignored, taps sometimes activate); needs a manual
   pass or another method.
+- System bars and display modes (checked 2026-12-01 on the test AVD in 3-button and gesture navigation, font 1.3 with
+  display density 520, landscape, keyboard; screen-reader check is a separate item above):
+  - Onboarding, app lock and database-recovery screens apply no system-bar insets (root `Column(fillMaxSize)` outside
+    any Scaffold in `presentation/startup/OnboardingScreen.kt`, `presentation/lock/AppLockScreen.kt`,
+    `presentation/startup/DatabaseRecoveryScreen.kt`): with 3-button navigation the onboarding "Continue" button sits
+    under the navigation bar (seen on a phone, SM-G990E). Lock and recovery screens have the same shape, not seen yet.
+  - Add/edit form ignores the keyboard inset: with the keyboard open the form does not shrink, so the lower fields and
+    "Kaydet" stay behind the keyboard and cannot be scrolled into view (the focused field itself does scroll up).
+  - Large font + large display size on Today: the week strip overflows (Saturday and Sunday cut off), and medication
+    names in the "Sıradaki" card and dose rows are cut after 2 lines with "…" (`maxLines = 2` in
+    `DailyTimelineScreen.kt`), against the "allow text wrapping" rule.
+  - Landscape works and scrolls, but top bar + bottom bar + navigation bar leave a very short content area; cards
+    stretch to full width. Low priority.
+  - Fine in 3-button navigation: tab screens, bottom bar, add button, medication page, dose sheet, end of Settings.
 - Privacy policy (`PRIVACY_POLICY.md` and the in-app text) is outdated (no automatic backups); on hold by the user.
 - Remove the unused `WEB_CLIENT_ID` BuildConfig field from `app/build.gradle.kts`.
 - PDF: preview card lacks the late-dose count; archived medications still appear in the medicine-cabinet list.
