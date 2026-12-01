@@ -139,6 +139,9 @@ Historical information must remain read-only unless correction workflows exist.
 The History tab holds the calendar and the statistics on one screen, switched by a "Takvim | İstatistik" control at
 the top (ADR-016); the PDF report is in its top bar. In the calendar, the month and the selected day's doses scroll
 together; the day's doses use the same compact rows as the Today screen (color and shape, name, time, state).
+Each past day is colored by its doses: all taken on time, some not taken or taken late, a missed dose, or no doses
+scheduled. Today counts only doses whose time has passed (a dose still waiting for its time is not "not taken"); if no
+dose is due yet, today shows only an outline, like a future day.
 
 ---
 

@@ -2,6 +2,13 @@
 
 All notable changes to Curalis are documented in this file.
 
+## [1.11.1] — versionCode 23
+
+- **Calendar, today:** today is colored only by doses whose time has passed. A dose still waiting for its time no
+  longer makes today look "some doses not taken"; if no dose is due yet, today shows only an outline.
+- **Dark theme progress bars:** the empty part of the bars on Today's summary and in Statistics is visible again
+  (it had the card's color, so a bar at 0 disappeared).
+
 ## [1.11.0] — versionCode 22
 
 New layout with a bottom bar and a lighter theme (ADR-016). No feature was removed; some moved.

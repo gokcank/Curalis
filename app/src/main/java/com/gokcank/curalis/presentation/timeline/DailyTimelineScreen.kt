@@ -81,6 +81,7 @@ import com.gokcank.curalis.core.theme.SectionAccentAppointments
 import com.gokcank.curalis.core.theme.SectionAccentMedications
 import com.gokcank.curalis.core.theme.contentCardBorder
 import com.gokcank.curalis.core.theme.contentCardColors
+import com.gokcank.curalis.core.theme.progressTrackColor
 import com.gokcank.curalis.domain.model.Appointment
 import com.gokcank.curalis.domain.model.Reminder
 import com.gokcank.curalis.domain.model.ReminderState
@@ -402,7 +403,7 @@ private fun DaySummaryCard(
                         .fillMaxWidth()
                         .height(6.dp),
                     color = SectionAccentMedications,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    trackColor = progressTrackColor(),
                     drawStopIndicator = {}
                 )
             }

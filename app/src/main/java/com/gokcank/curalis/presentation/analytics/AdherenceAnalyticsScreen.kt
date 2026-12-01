@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.gokcank.curalis.R
 import com.gokcank.curalis.core.theme.LocalCuralisColors
+import com.gokcank.curalis.core.theme.progressTrackColor
 import com.gokcank.curalis.presentation.components.EmptyState
 import com.gokcank.curalis.presentation.components.MedicationBadge
 
@@ -236,7 +237,7 @@ fun AdherencePercentageCard(
                         .fillMaxWidth()
                         .height(6.dp),
                     color = color,
-                    trackColor = MaterialTheme.colorScheme.outlineVariant
+                    trackColor = progressTrackColor()
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -320,7 +321,7 @@ fun MedicationStatCard(stat: MedicationStat) {
                             .fillMaxWidth()
                             .height(6.dp),
                         color = rateColor,
-                        trackColor = MaterialTheme.colorScheme.outlineVariant
+                        trackColor = progressTrackColor()
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(

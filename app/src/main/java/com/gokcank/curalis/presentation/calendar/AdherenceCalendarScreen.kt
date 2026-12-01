@@ -239,13 +239,14 @@ private fun CalendarDay(date: LocalDate, status: DayAdherenceStatus, isSelected:
         DayAdherenceStatus.PARTIAL -> semantic.warningContainer to semantic.onWarningContainer
         DayAdherenceStatus.MISSED -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
         DayAdherenceStatus.NO_DOSES -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-        DayAdherenceStatus.FUTURE -> Color.Transparent to MaterialTheme.colorScheme.onSurfaceVariant
+        DayAdherenceStatus.NOT_DUE_YET, DayAdherenceStatus.FUTURE -> Color.Transparent to MaterialTheme.colorScheme.onSurfaceVariant
     }
     val statusDescription = when (status) {
         DayAdherenceStatus.PERFECT -> stringResource(R.string.day_status_all_taken)
         DayAdherenceStatus.PARTIAL -> stringResource(R.string.day_status_partial)
         DayAdherenceStatus.MISSED -> stringResource(R.string.day_status_missed)
         DayAdherenceStatus.NO_DOSES -> stringResource(R.string.day_status_no_doses)
+        DayAdherenceStatus.NOT_DUE_YET -> stringResource(R.string.day_status_not_due_yet)
         DayAdherenceStatus.FUTURE -> stringResource(R.string.day_status_future)
     }
     val dayContentDescription = stringResource(R.string.calendar_day_content_desc, date.dayOfMonth, statusDescription)
@@ -257,7 +258,8 @@ private fun CalendarDay(date: LocalDate, status: DayAdherenceStatus, isSelected:
                 shape = CircleShape
             )
             .then(
-                if (status == DayAdherenceStatus.FUTURE && !isSelected) {
+                // Henüz değerlendirilmemiş gün (gelecek ya da saati gelmemiş bugün) yalnızca çerçeveyle.
+                if ((status == DayAdherenceStatus.FUTURE || status == DayAdherenceStatus.NOT_DUE_YET) && !isSelected) {
                     Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                 } else Modifier
             )

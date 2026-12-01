@@ -66,6 +66,17 @@ fun contentCardColors(): CardColors {
     )
 }
 
+/**
+ * İlerleme çubuğunun boş kısmı (iz) kart içinde: açık temada ince kenar rengi; koyu ve AMOLED'de kart
+ * surfaceVariant olduğu (ve koyu temada outlineVariant da aynı ton olduğu) için zemin rengi, böylece iz
+ * kartın içinde daha koyu bir oluk olarak görünür ve çubuk 0'dayken de kaybolmaz.
+ */
+@Composable
+fun progressTrackColor(): Color {
+    val themeMode by rememberSectionThemeMode()
+    return if (themeMode == ThemeMode.LIGHT) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.surface
+}
+
 /** Açık temada beyaz kartı gradyandan ayıran ince kenar; koyu temalarda kenar yok. */
 @Composable
 fun contentCardBorder(): BorderStroke? {

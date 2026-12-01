@@ -11,6 +11,7 @@ import com.gokcank.curalis.domain.model.ReminderState
 import com.gokcank.curalis.domain.usecase.DoseAdherence
 import com.gokcank.curalis.domain.usecase.GetMedicationsUseCase
 import com.gokcank.curalis.domain.usecase.GetRemindersBetweenDatesUseCase
+import com.gokcank.curalis.presentation.timeline.effectiveTimeMillis
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,7 +32,28 @@ enum class DayAdherenceStatus {
     PARTIAL,         // Bir kısmı alınmış, bir kısmı atlanmış/ertelenmiş ya da geç alınmış
     MISSED,          // En az bir kaçırılmış doz var
     NO_DOSES,        // Bu gün için planlanmış doz yok
+    NOT_DUE_YET,     // Bugün; dozlar var ama hiçbirinin saati henüz gelmedi
     FUTURE           // Gelecek tarih; henüz değerlendirilemez
+}
+
+/**
+ * Geçmiş bir günün ya da bugünün takvim durumu. Saati henüz gelmemiş ve yanıt bekleyen dozlar
+ * değerlendirilmez: bugün yalnızca saati geçmiş dozlara göre renklenir, böylece akşam dozu
+ * beklenirken gün "alınmadı" görünmez. Hiçbir dozun saati gelmediyse gün henüz değerlendirilmemiştir.
+ */
+fun dayAdherenceStatus(dayReminders: List<Reminder>, nowMillis: Long, lateThresholdMinutes: Int): DayAdherenceStatus {
+    if (dayReminders.isEmpty()) return DayAdherenceStatus.NO_DOSES
+    val due = dayReminders.filterNot {
+        (it.state == ReminderState.SCHEDULED || it.state == ReminderState.DELIVERED) && it.effectiveTimeMillis > nowMillis
+    }
+    if (due.isEmpty()) return DayAdherenceStatus.NOT_DUE_YET
+    // Geç alınan doz uyum yüzdesine yarım girdiği için o gün "tam" sayılmaz.
+    val allTakenOnTime = due.all { it.state == ReminderState.TAKEN && !DoseAdherence.isLate(it, lateThresholdMinutes) }
+    return when {
+        allTakenOnTime -> DayAdherenceStatus.PERFECT
+        due.any { it.state == ReminderState.MISSED } -> DayAdherenceStatus.MISSED
+        else -> DayAdherenceStatus.PARTIAL
+    }
 }
 
 data class DailyReminderItem(
@@ -88,6 +110,7 @@ class AdherenceCalendarViewModel @Inject constructor(
     ) { reminders, ym, threshold ->
         val map = mutableMapOf<LocalDate, DayAdherenceStatus>()
         val today = LocalDate.now()
+        val nowMillis = System.currentTimeMillis()
 
         val remindersByDay = reminders.groupBy { rem ->
             val cal = Calendar.getInstance().apply { timeInMillis = rem.timeInMillis }
@@ -104,22 +127,10 @@ class AdherenceCalendarViewModel @Inject constructor(
 
             if (date.isAfter(today)) {
                 map[date] = DayAdherenceStatus.FUTURE
-            } else if (dayReminders.isEmpty()) {
+            } else {
                 // "Bu gün için ilaç planlanmamıştı" ile "gelecek gün" farklı durumlardır;
                 // ikisini aynı göstermek takvimin tamamını anlamsız bir griye çeviriyordu.
-                map[date] = DayAdherenceStatus.NO_DOSES
-            } else {
-                val hasMissed = dayReminders.any { it.state == ReminderState.MISSED }
-                // Geç alınan doz uyum yüzdesine yarım girdiği için o gün "tam" sayılmaz.
-                val allTakenOnTime = dayReminders.all {
-                    it.state == ReminderState.TAKEN && !DoseAdherence.isLate(it, threshold)
-                }
-
-                when {
-                    allTakenOnTime -> map[date] = DayAdherenceStatus.PERFECT
-                    hasMissed -> map[date] = DayAdherenceStatus.MISSED
-                    else -> map[date] = DayAdherenceStatus.PARTIAL
-                }
+                map[date] = dayAdherenceStatus(dayReminders, nowMillis, threshold)
             }
         }
         map

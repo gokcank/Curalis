@@ -523,6 +523,7 @@
     <string name="day_status_partial">dozların bir kısmı alınmadı ya da geç alındı</string>
     <string name="day_status_missed">kaçırılan doz var</string>
     <string name="day_status_no_doses">planlanmış doz yok</string>
+    <string name="day_status_not_due_yet">henüz saati gelen doz yok</string>
     <string name="day_status_future">gelecek tarih</string>
     <string name="calendar_day_content_desc">%1$d: %2$s</string>
 
