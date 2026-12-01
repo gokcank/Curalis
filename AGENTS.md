@@ -65,7 +65,7 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
 
 ## Status (as of 2026-12-01)
 - Project status: **active** (set 2026-11-18; source of truth: the brain page).
-- Latest version **1.11.0 (versionCode 22)**, 2026-12-01: new layout per ADR-016 (bottom bar Bugün · İlaçlar · Geçmiş ·
+- Latest version **1.11.0 (versionCode 22)**, 2026-12-01 (pushed, not yet released; latest GitHub release 1.10.2): new layout per ADR-016 (bottom bar Bugün · İlaçlar · Geçmiş ·
   Sağlık, Today screen, medication page, History with calendar and statistics, Health summary, light gradient theme).
   1.10.2: unanswered past doses settled on start; 1.10.1: TİTCK dictionary of 27.11.2026; 1.10.0: treatment groups
   (ADR-015). Room DB version 26, backup format 4.
