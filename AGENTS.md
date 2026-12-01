@@ -82,6 +82,10 @@ Local-first medication and health tracker for Android (Kotlin, Jetpack Compose, 
 ## Open items
 - The calendar's "Doz Kayıtları" list once said "no dose records" for today while the timeline showed today's doses;
   not reproduced on 2026-11-30 (1.10.2 and the History redesign), cause unknown.
+- The ADR-016 screens were never checked with a real screen reader (TalkBack): spoken order, single-pass dose rows,
+  calendar days and button names are unverified. TalkBack 12.2 is installed on the test AVD (off), but driving it over
+  adb was unreliable on 2026-12-01 (swipe gestures and key shortcuts ignored, taps sometimes activate); needs a manual
+  pass or another method.
 - Privacy policy (`PRIVACY_POLICY.md` and the in-app text) is outdated (no automatic backups); on hold by the user.
 - Remove the unused `WEB_CLIENT_ID` BuildConfig field from `app/build.gradle.kts`.
 - PDF: preview card lacks the late-dose count; archived medications still appear in the medicine-cabinet list.
